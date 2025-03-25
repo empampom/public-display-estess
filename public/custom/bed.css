@@ -1,0 +1,100 @@
+.ruangan_standar {
+    width: 200px;
+    height: 200px;
+    border: 3px solid #333;
+    background-color: #dfdfdf;
+    padding-top: 5px;
+}
+
+.ruangan_kecil {
+    width: 150px;
+    height: 200px;
+    border: 3px solid #333;
+    background-color: #dfdfdf;
+    padding-top: 5px;
+}
+
+.ruangan_lebar {
+    width: 300px;
+    height: 200px;
+    border: 3px solid #333;
+    background-color: #dfdfdf;
+    padding-top: 5px;
+}
+
+.ruangan_guede {
+    width: 800px;
+    height: 210px;
+    border: 3px solid #333;
+    background-color: #dfdfdf;
+    padding-top: 5px;
+}
+
+.nurse_station {
+    width: 150px;
+    height: 200px;
+    border: 3px solid #333;
+    background-color: #aa5006;
+}
+
+.lorong {
+    padding: 20px 20px 20px 20px;
+}
+
+.bed-1 {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #333;
+    background-color: #059725;
+}
+
+.bed-2 {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #333;
+    background-color: #272829;
+}
+
+.bed-3 {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #333;
+    background-color: #cebd27;
+}
+
+.bed-4 {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #333;
+    background-color: #ee0909;
+}
+
+.bed-5 {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #333;
+    background-color: #ec0aa1;
+}
+
+.bed-6 {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #333;
+    background-color: #0aa5ec;
+}
+
+.bed-ghoib {
+    width: 60px;
+    height: 60px;
+}
+
+.bed-lain {
+    width: 100px;
+    height: 100px;
+    border: 3px solid #333;
+    background-color: #d38107;
+}
+
+.pemisah-ruang {
+    border: 1px solid #333;
+}
