@@ -203,7 +203,7 @@ class AntrianUrutanController extends Controller
                         and r.panggil_dokter is not null
                     order by
                         r.estimasi_dokter desc";
-            $registrasi = DB::connection('estes')->selectOne(DB::raw($query));
+            $registrasi = DB::connection('estes_care')->selectOne(DB::raw($query));
 
             $query = "SELECT
                             registrasi.registrasi_id,
@@ -223,7 +223,7 @@ class AntrianUrutanController extends Controller
                             AND peresepan_obat_detail.status_batal IS NULL
                             AND peresepan_obat_detail.obat_racikan IS NOT NULL
                             AND registrasi.registrasi_id = $registrasi->registrasi_id";
-            $cek_jenis_obat = DB::connection('phis')->selectOne(DB::raw($query));
+            $cek_jenis_obat = DB::connection('estes_care')->selectOne(DB::raw($query));
 
             if (empty($cek_jenis_obat)) {
                 $jenis_obat = 'Obat Jadi';
@@ -311,7 +311,7 @@ class AntrianUrutanController extends Controller
             ->first();
 
         if (empty($cek_double)) {
-            $cek_bagian = DB::connection('phis')
+            $cek_bagian = DB::connection('estes_care')
                 ->table('registrasi')
                 ->join('registrasi_detail', 'registrasi.registrasi_id', '=', 'registrasi_detail.registrasi_id')
                 ->join('bagian', 'registrasi_detail.bagian_id', '=', 'bagian.bagian_id')
@@ -370,7 +370,7 @@ class AntrianUrutanController extends Controller
                             AND registrasi_detail.status_batal IS NULL
                             AND bagian.referensi_bagian = 1
                             AND registrasi.registrasi_id = $registrasi_id";
-                $registrasi = DB::connection('phis')->selectOne(DB::raw($query));
+                $registrasi = DB::connection('estes_care')->selectOne(DB::raw($query));
 
                 $query = "SELECT
                             registrasi.registrasi_id,
@@ -390,7 +390,7 @@ class AntrianUrutanController extends Controller
                             AND peresepan_obat_detail.status_batal IS NULL
                             AND peresepan_obat_detail.obat_racikan IS NOT NULL
                             AND registrasi.registrasi_id = $registrasi_id";
-                $cek_jenis_obat = DB::connection('phis')->selectOne(DB::raw($query));
+                $cek_jenis_obat = DB::connection('estes_care')->selectOne(DB::raw($query));
 
                 if (empty($cek_jenis_obat)) {
                     $jenis_obat = 'Obat Jadi';
@@ -451,11 +451,11 @@ class AntrianUrutanController extends Controller
         foreach ($riwayat as $key => $value) {
             $riwayat_perjanjian[$value->year][$value->month][$value->day] = $value->jumlah;
         }
-        $tanggal_merah = DB::connection('phis')->select(DB::raw("SELECT * FROM tanggal_merah WHERE tgl_libur BETWEEN '$tanggal_awal' AND '$tanggal_akhir' AND status_batal is null"));
+        $tanggal_merah = DB::connection('estes_care')->select(DB::raw("SELECT * FROM tanggal_merah WHERE tanggal_libur BETWEEN '$tanggal_awal' AND '$tanggal_akhir' AND deleted_at is null"));
         foreach ($tanggal_merah as $value) {
-            $tanggal = (int) date('d', strtotime($value->tgl_libur));
-            $bulan = (int) date('m', strtotime($value->tgl_libur));
-            $tahun = (int) date('Y', strtotime($value->tgl_libur));
+            $tanggal = (int) date('d', strtotime($value->tanggal_libur));
+            $bulan = (int) date('m', strtotime($value->tanggal_libur));
+            $tahun = (int) date('Y', strtotime($value->tanggal_libur));
             $riwayat_perjanjian[$tahun][$bulan][$tanggal] = 'M';
         }
         // dd($riwayat_perjanjian);
@@ -464,7 +464,7 @@ class AntrianUrutanController extends Controller
 
     public function perjanjian_radiologi()
     {
-        $bagian = DB::connection('phis')->select(DB::raw("SELECT * FROM bagian WHERE referensi_bagian = 6"));
+        $bagian = DB::connection('estes_care')->select(DB::raw("SELECT * FROM bagian WHERE referensi_bagian = 6"));
         return view('antrian_urutan/perjanjian_radiologi', compact('bagian'));
     }
 
@@ -557,93 +557,81 @@ class AntrianUrutanController extends Controller
             $tanggal_akhir = date('Y-m-d 23:59:59', strtotime($_GET['tgl_akhir']));
         }
 
-        $query = "select
+        $query = "SELECT
                         distinct 
-                        r.tgl_masuk,
+                        r.tanggal_masuk,
                         r.jenis_rawat,
-                        p.nama_pasien,
-                        ol.input_time,
-                        r.pasien_id as no_mr,
-                        ol.order_lab_id,
-                        b.nama_bagian,
-                        rd.bagian_id,
-                        ol.input_user_id,
-                        p.tgl_lahir,
-                        case
-                            when (r.referensi_registrasi_id > 0 and r.jenis_rawat='RJ')
-                                then r.referensi_registrasi_id
-                            else r.registrasi_id
-                        end as registrasi_id
+                        p.nama as nama_pasien,
+                        pl.created_at as dibuat_pada,
+                        p.no_mr,
+                        pl.id,
+                        b.nama as nama_bagian,
+                        b.id,
+                        pl.created_by as dibuat_oleh,
+                        p.tanggal_lahir,
+                        r.id
                     from
-                        order_lab ol
-                    join registrasi_detail rd on
-                        ol.registrasi_detail_id = rd.registrasi_detail_id
-                        and rd.status_batal is null
+                        pemesanan_laboratorium pl
                     join registrasi r on
-                        rd.registrasi_id = r.registrasi_id
-                        and r.status_batal is null
+                        pl.registrasi_id = r.id
                     join pasien p on
-                        p.pasien_id = ol.pasien_id
-                    join registrasi_detail rd2 on
-                        rd2.registrasi_id = 
-                                            case
-                            when (r.referensi_registrasi_id > 0 and r.jenis_rawat='RJ')
-                                                    then r.referensi_registrasi_id
-                            else r.registrasi_id
-                        end
-                        and rd2.status_batal is null
+                        p.id = r.pasien_id
+                    join registrasi_detail rd on
+                        rd.registrasi_id = r.id
                     join bagian b on
-                        rd2.bagian_id = b.bagian_id
-                        and b.referensi_bagian in (1, 2)
-                    where ol.input_time between '$tanggal_awal' AND '$tanggal_akhir' 
+                        b.id = rd.bagian_id 
+                        and b.referensi_id IN (1,2)
+                    where pl.tgl_pemeriksaan between '$tanggal_awal' and '$tanggal_akhir'
+                    and pl.deleted_at is null 
                         ";
         // echo($query);
-        $order_lab = DB::connection('phis')->select(DB::raw($query));
+        $pemesanan_lab = DB::connection('estes_care')->select(DB::raw($query));
         $data = [];
-        foreach ($order_lab as $item) {
-            $tgl_masuk = date('Y-m-d 23:59:59', strtotime($item->input_time));
-            $order_lab_id = $item->order_lab_id;
+        foreach ($pemesanan_lab as $item) {
+            $tgl_masuk = date('Y-m-d 23:59:59', strtotime($item->dibuat_pada));
+            $pemesanan_lab_id = $item->id;
             $jenis_rawat = $item->jenis_rawat;
-            $input_user_id = $item->input_user_id ?? 0;
-            $tgl_lahir = date('d-m-Y', strtotime($item->tgl_lahir));
+            $input_user_id = $item->dibuat_oleh ?? 0;
+            $tgl_lahir = date('d-m-Y', strtotime($item->tanggal_lahir));
             $no_mr = $item->no_mr;
-            $query1 = "SELECT nama_tindakan FROM order_lab_detail WHERE order_lab_id='$order_lab_id'";
-            $jenis_pemeriksaan = DB::connection('phis')->select(DB::raw($query1));
+            $query1 = "SELECT nama_tindakan FROM pemesanan_laboratorium_detail WHERE pemesanan_laboratorium_id='$pemesanan_lab_id'";
+            $jenis_pemeriksaan = DB::connection('estes_care')->select(DB::raw($query1));
+            // dd($jenis_pemeriksaan,$item);
             $jenis_periksa_lab = "";
             foreach ($jenis_pemeriksaan as $periksa) {
                 $jenis_periksa_lab .= $periksa->nama_tindakan . ", ";
             }
-            $query2 = "select 
-                            r.registrasi_id,
-                            r.tgl_masuk,
-                            b.nama_bagian
+            $query2 = "SELECT
+                            r.id,
+                            r.tanggal_masuk,
+                            b.nama as nama_bagian
                         from
                             registrasi r
                         join registrasi_detail rd on
-                            r.registrasi_id = rd.registrasi_id
-                            and rd.status_batal is null
+                            r.id = rd.registrasi_id
                         join bagian b on
-                            rd.bagian_id = b.bagian_id
-                            and b.referensi_bagian = 1
-                        where r.tgl_masuk > '$tgl_masuk'
-                    and r.pasien_id = '$no_mr'
-                    and case
-                        when ('$jenis_rawat' = 'RJ')
-                            then r.input_user_id = '$input_user_id'
-                        else 
-                        	r.input_user_id = r.input_user_id
-                    end 
-                    and r.status_batal is null
-                    order by r.tgl_masuk";
-            $kontrol_berikutnya = DB::connection('phis')->select(DB::raw($query2));
+                            b.id = rd.bagian_id
+                            and b.referensi_id = 1
+                        where r.deleted_at is null
+                        AND rd.deleted_at is null
+                        AND r.pasien_id = $no_mr
+                        and r.tanggal_masuk > '$tgl_masuk'
+                        and case
+                            when ('$jenis_rawat' = 'RJ')
+                                then r.created_by = '$input_user_id'
+                            else 
+                                r.created_by = r.created_by
+                        end 
+                        order by r.tanggal_masuk ";
+            $kontrol_berikutnya = DB::connection('estes_care')->select(DB::raw($query2));
             if (!empty($kontrol_berikutnya[0])) {
                 $data[] = [
-                    "registrasi_id" => $item->registrasi_id,
+                    "registrasi_id" => $item->id,
                     "nama_pasien" => $item->nama_pasien,
                     "tgl_lahir" => $tgl_lahir,
                     "no_mr" => $item->no_mr,
                     "nama_bagian" => $item->nama_bagian,
-                    "input_time" => $item->input_time,
+                    "input_time" => $item->dibuat_pada,
                     "jenis_periksa_lab" => $jenis_periksa_lab,
                     "kunjungan_selanjutnya" => $kontrol_berikutnya
                 ];
@@ -757,7 +745,7 @@ class AntrianUrutanController extends Controller
                         " . $bagian . " 
                         order by or2.order_rad_id desc";
         // echo($query);
-        $order_rad = DB::connection('phis')->select(DB::raw($query));
+        $order_rad = DB::connection('estes_care')->select(DB::raw($query));
         $data = [];
         // dd($order_rad);
         foreach ($order_rad as $item) {
@@ -768,7 +756,7 @@ class AntrianUrutanController extends Controller
             $tgl_lahir = date('d-m-Y', strtotime($item->tgl_lahir));
             $no_mr = $item->no_mr;
             $query1 = "SELECT nama_tindakan FROM order_rad_detail WHERE order_rad_id='$order_rad_id'";
-            $jenis_pemeriksaan = DB::connection('phis')->select(DB::raw($query1));
+            $jenis_pemeriksaan = DB::connection('estes_care')->select(DB::raw($query1));
             $jenis_periksa_rad = "";
             foreach ($jenis_pemeriksaan as $periksa) {
                 $jenis_periksa_rad .= $periksa->nama_tindakan . ", ";
@@ -795,7 +783,7 @@ class AntrianUrutanController extends Controller
                     end 
                     and r.status_batal is null
                     order by r.tgl_masuk";
-            $kontrol_berikutnya = DB::connection('phis')->select(DB::raw($query2));
+            $kontrol_berikutnya = DB::connection('estes_care')->select(DB::raw($query2));
             // if (!empty($kontrol_berikutnya[0])) {
             $data[] = [
                 "registrasi_id" => $item->registrasi_id,
@@ -1024,7 +1012,7 @@ class AntrianUrutanController extends Controller
     //         ->orderBy('urutan')
     //         ->get();
 
-    //     $list_dispense = DB::connection('phis')
+    //     $list_dispense = DB::connection('estes_care')
     //         ->table('peresepan_obat_dispense')
     //         ->join('peresepan_obat_detail', 'peresepan_obat_dispense.peresepan_obat_detail_id', '=', 'peresepan_obat_detail.peresepan_obat_detail_id')
     //         ->join('peresepan_obat', 'peresepan_obat_detail.peresepan_obat_id', '=', 'peresepan_obat.peresepan_obat_id')

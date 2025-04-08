@@ -33,7 +33,8 @@
                             <table class="table table-striped">
                                 @foreach($item['kunjungan_selanjutnya'] as $item2)
                                 <tr>
-                                    <td>{{ $item2->tgl_masuk }}</td>
+                                    <td>{{ $item2->id }}</td>
+                                    <td>{{ $item2->tanggal_masuk }}</td>
                                     <td>{{ $item2->nama_bagian }}</td>
                                     <td>
                                         <form action="{{ route('antrian_urutan.perjanjian_print') }}" method="GET">
@@ -43,7 +44,7 @@
                                             <input type="hidden" value="{{ $item['nama_bagian'] }}" name="nama_bagian">
                                             <input type="hidden" value="{{ $item['jenis_periksa_lab'] }}" name="jenis_periksa_lab">
                                             <input type="hidden" value="{{ date('d-m-Y', strtotime($item['input_time'])) }}" name="tgl_order">
-                                            <input type="hidden" value="{{ date('d-m-Y', strtotime($item2->tgl_masuk)) }}" name="tgl_kontrol">
+                                            <input type="hidden" value="{{ date('d-m-Y', strtotime($item2->tanggal_masuk)) }}" name="tgl_kontrol">
                                             <input type="date" class="form-control" name="tanggalnya" required>
                                             {{-- <a href="" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</a></td> --}}
                                             <button type="submit" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</button>

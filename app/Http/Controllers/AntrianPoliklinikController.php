@@ -18,14 +18,15 @@ class AntrianPoliklinikController extends Controller
         $query = "SELECT
                         r.id,
                         r.no_dokter,
+                        r.panggil_dokter,
                         r.estimasi_dokter,
                         b.id as bagian_id,
                         b.nama
                     FROM
                         registrasi r
-                    JOIN registrasi_detail rd on
+                    LEFT JOIN registrasi_detail rd on
                         r.id = rd.registrasi_id
-                    JOIN bagian b on
+                    LEFT JOIN bagian b on
                         b.id = rd.bagian_id
                     WHERE r.tanggal_masuk = '$tanggal_masuk'
                         AND r.jenis_rawat = 'RJ'
@@ -36,40 +37,27 @@ class AntrianPoliklinikController extends Controller
                     ORDER BY r.estimasi_dokter DESC
                         LIMIT 1";
         $panggil_dong = DB::connection('estes_care')->select(DB::raw($query));
-        $urutan_sebelumnya = Session('urutan');
-        $klinik_sebelumnya = Session('klinik');
+        // $urutan_sebelumnya = Session('urutan');
+        // $klinik_sebelumnya = Session('klinik');
         $no_dokter = $panggil_dong[0]->no_dokter ?? 0;
         $klinik = $panggil_dong[0]->bagian_id ?? 0;
-        if(Session('tanggal') !== date('Y-m-d')){
-            session()->invalidate();
-            session()->regenerateToken();
-        }
-        // dd($urutan_sebelumnya,$klinik_sebelumnya,$no_dokter,$klinik);
-        if($urutan_sebelumnya != $no_dokter || $klinik_sebelumnya != $klinik){
-            if (isset($panggil_dong[0]->id)) {
-                $panggil = 1;
-                $id = $panggil_dong[0]->id;
-                $urutan = $panggil_dong[0]->no_dokter;
-                $klinik = $panggil_dong[0]->bagian_id;
-                session([
-                    'urutan' => $urutan,
-                    'bagian_id' => $klinik,
-                    'tanggal' => date('Y-m-d'),
-                ]);
-                DB::connection('estes_care')->table('registrasi')->where('id',$panggil_dong[0]->id)->update(['panggil_dokter' => 1]);
-            } else {
-                $panggil = 0;
-                $id = 0;
-                $urutan = 0;
-                $klinik = 0;
-            }
-        }else {
+        if (isset($panggil_dong[0]->id)) {
+            $panggil = 1;
+            $id = $panggil_dong[0]->id;
+            $urutan = $panggil_dong[0]->no_dokter;
+            $klinik = $panggil_dong[0]->bagian_id;
+            // session([
+            //     'urutan' => $urutan,
+            //     'bagian_id' => $klinik,
+            //     'tanggal' => date('Y-m-d'),
+            // ]);
+            // DB::connection('estes_care')->table('registrasi')->where('id',$panggil_dong[0]->id)->update(['pail_dokter' => 1]);
+        } else {
             $panggil = 0;
             $id = 0;
             $urutan = 0;
             $klinik = 0;
         }
-
         return response()->json([
             'panggil' => $panggil,
             'id' => $id,
@@ -80,37 +68,6 @@ class AntrianPoliklinikController extends Controller
 
     public function tampilanListPanggil()
     {
-        // $query = "SELECT
-        //                 registrasi_urut.registrasi_urut_id,
-        //                 registrasi_urut.urutan_ttv,
-        //                 registrasi_urut.tgl_panggil,
-        //                 pegawai.nama_pegawai,
-        //                 bagian.nama_bagian,
-        //                 pasien.nama_pasien
-        //             FROM
-        //                 registrasi_urut
-        //             JOIN registrasi_detail ON
-        //                 registrasi_urut.registrasi_detail_id = registrasi_detail.registrasi_detail_id
-        //             JOIN registrasi ON
-        //                 registrasi_detail.registrasi_id = registrasi.registrasi_id
-        //             LEFT JOIN pegawai ON
-        //                 registrasi_urut.pegawai_id = pegawai.pegawai_id
-        //             JOIN bagian ON
-        //                 registrasi_urut.bagian_id = bagian.bagian_id
-        //             JOIN pasien ON
-        //                 registrasi.pasien_id = pasien.pasien_id
-        //             WHERE
-        //                 registrasi_urut.tgl_urut::date = now()::date
-        //                 AND registrasi_urut.status_panggil = 2
-        //                 -- AND bagian.referensi_bagian = 1
-        //                 -- AND registrasi_urut.urutan_ttv IS NOT NULL
-        //                 AND registrasi_urut.tgl_panggil IS NOT NULL
-        //                 AND registrasi_urut.status_batal IS NULL
-        //                 AND registrasi_detail.status_batal IS NULL
-        //                 AND registrasi.status_batal IS NULL
-        //             ORDER BY
-        //                 registrasi_urut.tgl_panggil DESC
-        //             LIMIT 2";
         $query = "SELECT
                     r.id,
                     r.no_dokter,
@@ -137,7 +94,7 @@ class AntrianPoliklinikController extends Controller
                     and r.deleted_at is null
                     and rd.deleted_at is null
                     and r.estimasi_dokter is not null
-                    and r.panggil_dokter is not null
+                    -- ar.panggil_dokter is not null
                 order by
                     r.estimasi_dokter desc
                 limit 2";
@@ -190,7 +147,7 @@ class AntrianPoliklinikController extends Controller
                         and r.deleted_at is null
                         and rd.deleted_at is null
                         and r.estimasi_dokter is not null
-                        and r.panggil_dokter is not null
+                        -- ar.panggil_dokter is not null
                     order by
                         r.estimasi_dokter desc
                     LIMIT 5";
