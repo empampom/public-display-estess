@@ -566,10 +566,10 @@ class AntrianUrutanController extends Controller
                         p.no_mr,
                         pl.id,
                         b.nama as nama_bagian,
-                        b.id,
+                        b.id as bagian_id,
                         pl.created_by as dibuat_oleh,
                         p.tanggal_lahir,
-                        r.id
+                        r.id as registrasi_id
                     from
                         pemesanan_laboratorium pl
                     join registrasi r on
@@ -580,9 +580,10 @@ class AntrianUrutanController extends Controller
                         rd.registrasi_id = r.id
                     join bagian b on
                         b.id = rd.bagian_id 
-                        and b.referensi_id IN (1,2)
-                    where pl.tgl_pemeriksaan between '$tanggal_awal' and '$tanggal_akhir'
+                        and b.referensi_id IN (1,2,3,9)
+                    where pl.created_at between '$tanggal_awal' and '$tanggal_akhir'
                     and pl.deleted_at is null 
+                    -- and pl.pasien_id = '97646'
                         ";
         // echo($query);
         $pemesanan_lab = DB::connection('estes_care')->select(DB::raw($query));
@@ -596,7 +597,6 @@ class AntrianUrutanController extends Controller
             $no_mr = $item->no_mr;
             $query1 = "SELECT nama_tindakan FROM pemesanan_laboratorium_detail WHERE pemesanan_laboratorium_id='$pemesanan_lab_id'";
             $jenis_pemeriksaan = DB::connection('estes_care')->select(DB::raw($query1));
-            // dd($jenis_pemeriksaan,$item);
             $jenis_periksa_lab = "";
             foreach ($jenis_pemeriksaan as $periksa) {
                 $jenis_periksa_lab .= $periksa->nama_tindakan . ", ";
@@ -616,26 +616,29 @@ class AntrianUrutanController extends Controller
                         AND rd.deleted_at is null
                         AND r.pasien_id = $no_mr
                         and r.tanggal_masuk > '$tgl_masuk'
-                        and case
-                            when ('$jenis_rawat' = 'RJ')
-                                then r.created_by = '$input_user_id'
-                            else 
-                                r.created_by = r.created_by
-                        end 
+                        -- and case
+                        --     when ('$jenis_rawat' = 'RJ')
+                        --         then r.created_by = '$input_user_id'
+                        --     else 
+                        --         r.created_by = r.created_by
+                        -- end 
                         order by r.tanggal_masuk ";
             $kontrol_berikutnya = DB::connection('estes_care')->select(DB::raw($query2));
-            if (!empty($kontrol_berikutnya[0])) {
-                $data[] = [
-                    "registrasi_id" => $item->id,
-                    "nama_pasien" => $item->nama_pasien,
-                    "tgl_lahir" => $tgl_lahir,
-                    "no_mr" => $item->no_mr,
-                    "nama_bagian" => $item->nama_bagian,
-                    "input_time" => $item->dibuat_pada,
-                    "jenis_periksa_lab" => $jenis_periksa_lab,
-                    "kunjungan_selanjutnya" => $kontrol_berikutnya
-                ];
-            }
+            // dd($kontrol_berikutnya);
+            $data[$item->id] = [
+                "registrasi_id" => $item->id,
+                "nama_pasien" => $item->nama_pasien,
+                "tgl_lahir" => $tgl_lahir,
+                "no_mr" => $item->no_mr,
+                "nama_bagian" => $item->nama_bagian,
+                "input_time" => $item->dibuat_pada,
+                "jenis_periksa_lab" => $jenis_periksa_lab,
+                "kunjungan_selanjutnya" => $kontrol_berikutnya
+            ];
+            // if (!empty($kontrol_berikutnya[0])) {
+            //     $data[$item->id]['kunjungan_selanjutnya'] = $kontrol_berikutnya;
+            // }
+            // dd($data);
         }
 
         return view('antrian_urutan/list_perjanjian', compact('data'));

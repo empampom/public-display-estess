@@ -37,6 +37,7 @@ class AntrianPoliklinikController extends Controller
                     ORDER BY r.estimasi_dokter DESC
                         LIMIT 1";
         $panggil_dong = DB::connection('estes_care')->select(DB::raw($query));
+        // dd($panggil_dong);
         // $urutan_sebelumnya = Session('urutan');
         // $klinik_sebelumnya = Session('klinik');
         $no_dokter = $panggil_dong[0]->no_dokter ?? 0;
@@ -51,7 +52,7 @@ class AntrianPoliklinikController extends Controller
             //     'bagian_id' => $klinik,
             //     'tanggal' => date('Y-m-d'),
             // ]);
-            // DB::connection('estes_care')->table('registrasi')->where('id',$panggil_dong[0]->id)->update(['pail_dokter' => 1]);
+            DB::connection('estes_care')->table('registrasi')->where('id',$panggil_dong[0]->id)->update(['panggil_dokter' => 1]);
         } else {
             $panggil = 0;
             $id = 0;
