@@ -13,7 +13,7 @@
                         <th>Nama Pasien</th>
                         <th>No RM</th>
                         <th>Tgl Lahir</th>
-                        <th>Asal Pasien Poli</th>
+                        <th>Asal Order</th>
                         <th>Jenis Pemeriksaan</th>
                         <th>Tanggal Order</th>
                         <th>Kontrol Selanjutnya</th>

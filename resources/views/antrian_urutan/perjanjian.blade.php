@@ -159,7 +159,7 @@
                 "<table width='100%' border='0.2'>" +
                 "<tr><td align='right'>Nama Pasien</td><td>:</td><td align='left'><b>{{ session('status')[2]['nama_pasien'] }}</b></td></tr>" +
                 "<tr><td align='right'>No. MR</td><td>:</td><td align='left'><b>{{ session('status')[2]['no_mr'] }}</b></td></tr>" +
-                "<tr><td align='right'>Asal Poli</td><td>:</td><td align='left'><b>{{ session('status')[2]['nama_bagian'] }}</b></td></tr>" +
+                "<tr><td align='right'>Asal Order</td><td>:</td><td align='left'><b>{{ session('status')[2]['nama_bagian'] }}</b></td></tr>" +
                 "<tr><td align='right'>Tgl Order</td><td>:</td><td align='left'><b>{{ session('status')[2]['tgl_order'] }}</b></td></tr>" +
                 "<tr><td align='right'>Tgl Kontrol</td><td>:</td><td align='left'><b>{!! session('status')[2]['tgl_kontrol'] !!}</b></td></tr>" +
                 // "<tr><th colspan='3'><hr><h2>JADWAL PENGAMBILAN DARAH</h2><hr></th></tr>" +

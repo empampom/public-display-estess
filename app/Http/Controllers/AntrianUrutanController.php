@@ -576,11 +576,9 @@ class AntrianUrutanController extends Controller
                         pl.registrasi_id = r.id
                     join pasien p on
                         p.id = r.pasien_id
-                    join registrasi_detail rd on
-                        rd.registrasi_id = r.id
                     join bagian b on
-                        b.id = rd.bagian_id 
-                        and b.referensi_id IN (1,2,3,9)
+                        b.id = pl.bagian_id 
+                        -- and b.referensi_id IN (1,2,3,9)
                     where pl.created_at between '$tanggal_awal' and '$tanggal_akhir'
                     and pl.deleted_at is null 
                     -- and pl.pasien_id = '97646'
