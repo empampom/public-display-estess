@@ -3,8 +3,8 @@
     foreach ($data_kirim1 as $datanya1) {
         $bagian_id = $datanya1->bagian_id;
         $nama_bagian = $datanya1->nama_bagian;
-        $kelas_ruang_id = $datanya1->kelas_ruang_id;
-        $nama_kelas_ruang = $datanya1->nama_kelas_ruang;
+        $kelas_id = $datanya1->kelas_id;
+        $nama_kelas = $datanya1->nama_kelas;
         $status = $datanya1->status;
         $jumlah = $datanya1->jumlah;
 
@@ -15,12 +15,12 @@
             $arr_kelas[$bagian_id] = [];
         }
 
-        if (!in_array($kelas_ruang_id, $arr_kelas[$bagian_id])) {
-            $arr_kelas[$bagian_id][] = $kelas_ruang_id;
-            $arr_nama_kelas[$kelas_ruang_id] = $nama_kelas_ruang;
+        if (!in_array($kelas_id, $arr_kelas[$bagian_id])) {
+            $arr_kelas[$bagian_id][] = $kelas_id;
+            $arr_nama_kelas[$kelas_id] = $nama_kelas;
         }
 
-        $arr_jumlah[$bagian_id][$kelas_ruang_id][$status] = $jumlah;
+        $arr_jumlah[$bagian_id][$kelas_id][$status] = $jumlah;
     }
 
     foreach ($data_kirim2 as $datanya2) {
@@ -49,13 +49,13 @@
                         </tr>
                         @foreach ($arr_kelas[$bagian] as $kelas)
                             @php
-                                if (isset($arr_jumlah[$bagian][$kelas][1])) {
-                                    $bed_kosong = $arr_jumlah[$bagian][$kelas][1];
+                                if (isset($arr_jumlah[$bagian][$kelas]['Kosong'])) {
+                                    $bed_kosong = $arr_jumlah[$bagian][$kelas]['Kosong'];
                                 } else {
                                     $bed_kosong = 0;
                                 }
-                                if (isset($arr_jumlah[$bagian][$kelas][2])) {
-                                    $bed_terisi = $arr_jumlah[$bagian][$kelas][2];
+                                if (isset($arr_jumlah[$bagian][$kelas]['Terisi'])) {
+                                    $bed_terisi = $arr_jumlah[$bagian][$kelas]['Terisi'];
                                 } else {
                                     $bed_terisi = 0;
                                 }

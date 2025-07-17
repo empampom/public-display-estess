@@ -9,78 +9,76 @@ class DisplayBedController extends Controller
 {
     public function tampilan()
     {
-        return view('display_bed/tampilan');
+        return view('display_bed.tampilan');
     }
 
     public function tampilanRefresh()
     {
         $query   = "SELECT
-                        count(bed_id) AS jumlah,
+                        count(id) AS jumlah,
                         bagian_id,
+                        kelas_id,
                         nama_bagian,
-                        kelas_ruang_id,
-                        nama_kelas_ruang,
+                        nama_kelas,
                         status
                     FROM
                         (
                         SELECT
-                            bed.bed_id,
-                            bagian.bagian_id,
-                            bagian.nama_bagian,
-                            kelas_ruang.kelas_ruang_id,
-                            kelas_ruang.nama_kelas_ruang,
+                            bed.id,
+                            bed.bagian_id,
+                            bed.kelas_id,
+                            bagian.nama AS nama_bagian,
+                            kelas.nama AS nama_kelas,
                             bed.no_kamar,
-                            bed.nama_bed,
+                            bed.nama AS nama_bed,
                             CASE
-                                bed.status_bed WHEN 1 THEN 1
-                                ELSE 2
+                                bed.status WHEN 'Kosong' THEN 'Kosong'
+                                ELSE 'Terisi'
                             END AS status
                         FROM
                             bed
                         JOIN bagian ON
-                            bed.bagian_id = bagian.bagian_id
-                        JOIN kelas_ruang ON
-                            bed.kelas_id = kelas_ruang.kelas_ruang_id
+                            bed.bagian_id = bagian.id
+                        JOIN kelas ON
+                            bed.kelas_id = kelas.id
                         WHERE
-                            bed.status_batal IS NULL
-                            AND bagian.status_batal IS NULL
-                            AND kelas_ruang.status_batal IS NULL
-                            AND bed.status_bed IN (1, 4, 5)
-                            AND bed.bagian_id NOT IN (12, 49, 64, 75, 90, 91, 92, 93, 94, 95, 96, 97, 100, 101, 102, 103, 104, 105, 106, 107)
+                            bed.deleted_at IS NULL
+                            AND bagian.deleted_at IS NULL
+                            AND kelas.deleted_at IS NULL
+                            AND bed.status IN ('Kosong', 'Terisi', 'Persiapan Pulang')
+                            AND bed.bagian_id NOT IN (12, 49, 90, 91, 92, 93, 94, 95, 96, 97, 100, 101, 102, 103, 104, 105, 106, 107)
                             AND bed.kelas_id NOT IN (11)) subquery
                     GROUP BY
                         bagian_id,
+                        kelas_id,
                         nama_bagian,
-                        kelas_ruang_id,
-                        nama_kelas_ruang,
+                        nama_kelas,
                         status
                     ORDER BY
                         nama_bagian,
-                        kelas_ruang_id,
+                        nama_kelas,
                         status";
-        $data_kirim1 = DB::connection('phis')->select(DB::raw($query));
+        $data_kirim1 = DB::connection('estes_care')->select(DB::raw($query));
 
-        $query   = "SELECT
-                        count(bed_waitlist.bed_waitlist_id) AS jumlah_pesanan,
+        $query   = "SELECT 
+                        COUNT(bed_waitlist.id) AS jumlah_pesanan,
                         bed.bagian_id,
                         bed.kelas_id
-                    FROM
+                    FROM 
                         bed_waitlist
-                    JOIN bed ON
-                        bed_waitlist.bed_id_tujuan = bed.bed_id
-                    WHERE
-                        bed_waitlist.status_batal IS NULL
-                        AND bed.status_batal IS NULL
-                        AND bed_waitlist.tgl_approve IS NULL
-                        AND bed_waitlist.bed_id_asal = 0
-                        AND status_bed_waitlist = 1
-                        AND DATE_PART('day', now() - bed_waitlist.input_time) <= 2
-                    GROUP BY
-                        bagian_id,
-                        kelas_id";
-        $data_kirim2 = DB::connection('phis')->select(DB::raw($query));
+                    JOIN 
+                        bed ON bed_waitlist.bed_id = bed.id
+                    WHERE 
+                        bed_waitlist.deleted_at IS NULL
+                        AND bed.deleted_at IS NULL
+                        AND bed_waitlist.approved_at IS NULL
+                        AND DATEDIFF(NOW(), bed_waitlist.created_at) <= 2
+                    GROUP BY 
+                        bed.bagian_id,
+                        bed.kelas_id";
+        $data_kirim2 = DB::connection('estes_care')->select(DB::raw($query));
 
-        return view('display_bed/list_bed', compact('data_kirim1', 'data_kirim2'));
+        return view('display_bed.list_bed', compact('data_kirim1', 'data_kirim2'));
     }
 
     public function visualisasi()
@@ -96,9 +94,9 @@ class DisplayBedController extends Controller
                         AND bagian_id NOT IN (88)
                     ORDER BY
                         nama_bagian";
-        $list_bagian = DB::connection('phis')->select(DB::raw($query));
+        $list_bagian = DB::connection('estes_care')->select(DB::raw($query));
 
-        return view('display_bed/visualisasi', compact('list_bagian'));
+        return view('display_bed.visualisasi', compact('list_bagian'));
     }
 
     public function visualisasiGetRoom(Request $request)
@@ -125,9 +123,9 @@ class DisplayBedController extends Controller
                     ORDER BY
                         bagian.bagian_id,
                         bed.no_kamar";
-        $data_kirim = DB::connection('phis')->select(DB::raw($query));
+        $data_kirim = DB::connection('estes_care')->select(DB::raw($query));
 
-        return view('display_bed/get_room', compact('data_kirim', 'bagian_id'));
+        return view('display_bed.get_room', compact('data_kirim', 'bagian_id'));
     }
 
     public function visualisasiGetBed($bagian_id, $jumlah_bed, $no_kamar)
@@ -186,9 +184,9 @@ class DisplayBedController extends Controller
                     ORDER BY
                         no_kamar,
                         nama_bed";
-        $data_kirim = DB::connection('phis')->select(DB::raw($query));
+        $data_kirim = DB::connection('estes_care')->select(DB::raw($query));
 
-        return view('display_bed/get_bed', compact('data_kirim', 'bagian_id', 'jumlah_bed', 'no_kamar'));
+        return view('display_bed.get_bed', compact('data_kirim', 'bagian_id', 'jumlah_bed', 'no_kamar'));
     }
 
     public function visualisasiDisplay()
@@ -210,8 +208,8 @@ class DisplayBedController extends Controller
                         bagian.nama_bagian
                     ORDER BY
                         bagian.bagian_id";
-        $list_bagian = DB::connection('phis')->select(DB::raw($query));
+        $list_bagian = DB::connection('estes_care')->select(DB::raw($query));
 
-        return view('display_bed/display', compact('list_bagian'));
+        return view('display_bed.display', compact('list_bagian'));
     }
 }
