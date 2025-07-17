@@ -39,8 +39,8 @@
                 <div class="card-header fw-bold bg-header">
                     {{ $arr_nama_bagian[$bagian] }}
                 </div>
-                <div class="card-body bg-content">
-                    <table class="table table-sm table-striped table-borderless">
+                <div class="card-body bg-content p-1">
+                    <table class="table table-sm table-striped table-borderless m-0">
                         <tr class="table-success">
                             <th>KELAS / TIPE</th>
                             <th class="text-center">TOTAL</th>
