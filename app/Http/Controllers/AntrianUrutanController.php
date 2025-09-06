@@ -512,7 +512,7 @@ class AntrianUrutanController extends Controller
         $list_antrian_urutan = DB::table('antrian_urutan')
             ->leftJoin('antrian_pasien', 'antrian_urutan.id', '=', 'antrian_pasien.antrian_urutan_id')
             ->select('antrian_urutan.id', 'antrian_urutan.antrian_detail_id', 'antrian_urutan.check_in', 'antrian_urutan.check_out', 'antrian_urutan.urutan', 'antrian_pasien.no_mr', 'antrian_pasien.nama_pasien', 'antrian_pasien.tgl_lahir', 'antrian_pasien.nama_bagian','antrian_pasien.checkin')
-            // ->whereDate('check_in', date('Y-m-d'))
+            ->whereDate('created_at', date('Y-m-d'))
             ->orderBy('check_out')
             ->orderBy('urutan')
             ->get();
