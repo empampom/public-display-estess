@@ -29,6 +29,11 @@
                                         <button class="btn btn-secondary btn-sm print_nih" type="button" value="{{ $antrian_urutan->id }}">Cetak</button>
                                     </td>
                                     <td class="text-center">
+                                        @if (!empty($antrian_urutan->chechkin))
+                                            <span class="badge rounded-pill text-bg-success fw-bold">Pasien Sudah Di RS</span>
+                                        @else
+                                            <span class="badge rounded-pill text-bg-danger fw-bold">Pasien Belum di RS</span>
+                                        @endif
                                         <span class="badge rounded-pill text-bg-danger fw-bold">Menunggu</span>
                                     </td>
                                 @else
@@ -36,7 +41,13 @@
                                         <a class="btn btn-info btn-sm" href="{{ route('antrian_urutan.pemanggilan_ulang', ['antrian_id' => $antrian->id, 'id' => $antrian_urutan->id]) }}">Panggil Ulang</a>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge rounded-pill text-bg-success fw-bold">Selesai</span>
+                                        <span class="badge rounded-pill text-bg-success fw-bold">Selesai
+                                        </span>
+                                        @if (!empty($antrian_urutan->chechkin))
+                                            <span class="badge rounded-pill text-bg-success fw-bold">Pasien Sudah Di RS</span>
+                                        @else
+                                            <span class="badge rounded-pill text-bg-danger fw-bold">Pasien Belum di RS</span>
+                                        @endif
                                     </td>
                                 @endif
                             </tr>

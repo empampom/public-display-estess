@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="empampom">
-    <title>RS Umum Pekerja</title>
+    <title>{{ env('APP_NAME_PUBLIC_DISPLAY') }}</title>
     <link type="image/png" href="{{ asset('images/logo/favicon.png') }}" rel="icon">
     <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
 </head>

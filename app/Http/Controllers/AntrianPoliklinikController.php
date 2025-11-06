@@ -53,7 +53,7 @@ class AntrianPoliklinikController extends Controller
             //     'bagian_id' => $klinik,
             //     'tanggal' => date('Y-m-d'),
             // ]);
-            DB::connection('estes_care')->table('registrasi')->where('id', $panggil_dong[0]->id)->update(['panggil_dokter' => 1]);
+            // DB::connection('estes_care')->table('registrasi')->where('id',$panggil_dong[0]->id)->update(['panggil_dokter' => 1]);
         } else {
             $panggil = 0;
             $id = 0;
@@ -163,14 +163,7 @@ class AntrianPoliklinikController extends Controller
 
     public function tampilanUpdate(Request $request)
     {
-        // DB::connection('phis')
-        //     ->table('registrasi_urut')
-        //     ->where('registrasi_urut_id', $request->id)
-        //     ->update([
-        //         'status_panggil' => 2,
-        //         'tgl_panggil' => now()
-        //     ]);
-
+        DB::connection('estes_care')->table('registrasi')->where('id',$request->id)->update(['panggil_dokter' => 1]);
         return response()->json([
             'response' => 'berhasil',
         ]);

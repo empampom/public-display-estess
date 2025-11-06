@@ -171,7 +171,7 @@
                 if (data.panggil == 1) {
                     panggil_nomor(data.urutan, data.klinik);
                     setTimeout(function() {
-                        // update(data.id);
+                        update(data.id);
                     }, 4000);
                     setTimeout(function() {
                         refresh();
