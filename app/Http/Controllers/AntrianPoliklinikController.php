@@ -9,7 +9,7 @@ class AntrianPoliklinikController extends Controller
 {
     public function tampilan()
     {
-        return view('antrian_poliklinik/tampilan');
+        return view('antrian_poliklinik.tampilan');
     }
 
     public function tampilanCheck()
@@ -30,6 +30,7 @@ class AntrianPoliklinikController extends Controller
                         b.id = rd.bagian_id
                     WHERE r.tanggal_masuk = '$tanggal_masuk'
                         AND r.jenis_rawat = 'RJ'
+                        AND b.referensi_id = 1
                         AND r.deleted_at IS NULL 
                         AND rd.deleted_at IS NULL
                         AND r.estimasi_dokter IS NOT NULL
@@ -52,13 +53,14 @@ class AntrianPoliklinikController extends Controller
             //     'bagian_id' => $klinik,
             //     'tanggal' => date('Y-m-d'),
             // ]);
-            DB::connection('estes_care')->table('registrasi')->where('id',$panggil_dong[0]->id)->update(['panggil_dokter' => 1]);
+            DB::connection('estes_care')->table('registrasi')->where('id', $panggil_dong[0]->id)->update(['panggil_dokter' => 1]);
         } else {
             $panggil = 0;
             $id = 0;
             $urutan = 0;
             $klinik = 0;
         }
+
         return response()->json([
             'panggil' => $panggil,
             'id' => $id,
@@ -92,6 +94,7 @@ class AntrianPoliklinikController extends Controller
                 where
                     r.tanggal_masuk = current_date()
                     and r.jenis_rawat = 'RJ'
+                    and b.referensi_id = 1
                     and r.deleted_at is null
                     and rd.deleted_at is null
                     and r.estimasi_dokter is not null
@@ -101,7 +104,7 @@ class AntrianPoliklinikController extends Controller
                 limit 2";
         $data_kirim = DB::connection('estes_care')->select(DB::raw($query));
 
-        return view('antrian_poliklinik/list_panggil', compact('data_kirim'));
+        return view('antrian_poliklinik.list_panggil', compact('data_kirim'));
     }
 
     public function tampilanListPasien()
@@ -145,6 +148,7 @@ class AntrianPoliklinikController extends Controller
                     where
                         r.tanggal_masuk = current_date()
                         and r.jenis_rawat = 'RJ'
+                        and b.referensi_id = 1
                         and r.deleted_at is null
                         and rd.deleted_at is null
                         and r.estimasi_dokter is not null
@@ -154,7 +158,7 @@ class AntrianPoliklinikController extends Controller
                     LIMIT 5";
         $data_kirim = DB::connection('estes_care')->select(DB::raw($query));
 
-        return view('antrian_poliklinik/list_pasien', compact('data_kirim'));
+        return view('antrian_poliklinik.list_pasien', compact('data_kirim'));
     }
 
     public function tampilanUpdate(Request $request)
