@@ -30,7 +30,7 @@ class AntrianPoliklinikController extends Controller
                         b.id = rd.bagian_id
                     WHERE r.tanggal_masuk = '$tanggal_masuk'
                         AND r.jenis_rawat = 'RJ'
-                        AND b.referensi_id = 1
+                        AND (b.referensi_id = 1 OR b.kode_poli = 'IRM')
                         AND r.deleted_at IS NULL 
                         AND rd.deleted_at IS NULL
                         AND r.estimasi_dokter IS NOT NULL
@@ -94,7 +94,7 @@ class AntrianPoliklinikController extends Controller
                 where
                     r.tanggal_masuk = current_date()
                     and r.jenis_rawat = 'RJ'
-                    and b.referensi_id = 1
+                    and (b.referensi_id = 1 OR b.kode_poli = 'IRM')
                     and r.deleted_at is null
                     and rd.deleted_at is null
                     and r.estimasi_dokter is not null
@@ -148,7 +148,7 @@ class AntrianPoliklinikController extends Controller
                     where
                         r.tanggal_masuk = current_date()
                         and r.jenis_rawat = 'RJ'
-                        and b.referensi_id = 1
+                        and (b.referensi_id = 1 OR b.kode_poli = 'IRM')
                         and r.deleted_at is null
                         and rd.deleted_at is null
                         and r.estimasi_dokter is not null
@@ -163,7 +163,8 @@ class AntrianPoliklinikController extends Controller
 
     public function tampilanUpdate(Request $request)
     {
-        DB::connection('estes_care')->table('registrasi')->where('id',$request->id)->update(['panggil_dokter' => 1]);
+        DB::connection('estes_care')->table('registrasi')->where('id', $request->id)->update(['panggil_dokter' => 1]);
+
         return response()->json([
             'response' => 'berhasil',
         ]);
