@@ -45,7 +45,7 @@
                                             <input type="hidden" value="{{ $item['jenis_periksa_lab'] }}" name="jenis_periksa_lab">
                                             <input type="hidden" value="{{ date('d-m-Y', strtotime($item['input_time'])) }}" name="tgl_order">
                                             <input type="hidden" value="{{ date('d-m-Y', strtotime($item2->tanggal_masuk)) }}" name="tgl_kontrol">
-                                            <input type="date" class="form-control" name="tanggalnya" required>
+                                            <input type="date" class="form-control" name="tanggalnya" min="{{ \Carbon\Carbon::parse($item2->tanggal_masuk)->subDays(3)->format('Y-m-d') }}" max="{{ $item2->tanggal_masuk }}" required>
                                             {{-- <a href="" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</a></td> --}}
                                             <button type="submit" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</button>
                                         </form>
