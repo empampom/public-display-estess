@@ -9,6 +9,7 @@ use App\Http\Controllers\DisplayBedController;
 use App\Http\Controllers\KonfigurasiController;
 use App\Http\Controllers\AntrianUrutanController;
 use App\Http\Controllers\AntrianPoliklinikController;
+use App\Http\Controllers\AntrianRadiologiController;
 
 Route::get('/', function () {
     $list_antrian = DB::table('antrian')
@@ -16,7 +17,12 @@ Route::get('/', function () {
         ->whereNull('deleted_at')
         ->orderBy('nama')
         ->get();
-    return view('homepage', compact('list_antrian'));
+    $list_antrian_dokter = DB::table('antrian_dokter')
+        ->select('id', 'nama')
+        ->whereNull('deleted_at')
+        ->orderBy('nama')
+        ->get();
+    return view('homepage', compact('list_antrian','list_antrian_dokter'));
 })->name('home');
 Route::controller(AjaxController::class)->group(function () {
     Route::post('/cari_pasien', 'CariPasien')->name('cari_pasien');
@@ -28,6 +34,12 @@ Route::prefix('konfigurasi')->group(function () {
         Route::post('/store', 'store')->name('konfigurasi.store');
         Route::post('/update', 'update')->name('konfigurasi.update');
         Route::post('/destroy', 'destroy')->name('konfigurasi.destroy');
+        
+        Route::post('/form-dokter', 'formDokter')->name('konfigurasi.formDokter');
+        Route::post('/store-dokter', 'storeDokter')->name('konfigurasi.storeDokter');
+        Route::post('/update-dokter', 'updateDokter')->name('konfigurasi.updateDokter');
+        Route::post('/destroy-dokter', 'destroyDokter')->name('konfigurasi.destroyDokter');
+
         Route::get('/detail/{antrian_id}', 'detail')->name('konfigurasi.detail');
         Route::post('/form_detail', 'formDetail')->name('konfigurasi.form_detail');
         Route::post('/store_detail', 'storeDetail')->name('konfigurasi.store_detail');
@@ -68,11 +80,20 @@ Route::prefix('antrian_urutan')->group(function () {
 });
 Route::prefix('antrian_poliklinik')->group(function () {
     Route::controller(AntrianPoliklinikController::class)->group(function () {
-        Route::get('/tampilan', 'tampilan')->name('antrian_poliklinik.tampilan');
-        Route::get('/tampilan_check', 'tampilanCheck')->name('antrian_poliklinik.tampilan_check');
-        Route::get('/tampilan_list_panggil', 'tampilanListPanggil')->name('antrian_poliklinik.tampilan_list_panggil');
-        Route::get('/tampilan_list_pasien', 'tampilanListPasien')->name('antrian_poliklinik.tampilan_list_pasien');
-        Route::get('/tampilan_update', 'tampilanUpdate')->name('antrian_poliklinik.tampilan_update');
+        Route::get('/tampilan/{id}', 'tampilan')->name('antrian_poliklinik.tampilan');
+        Route::get('/tampilan_check/{id}', 'tampilanCheck')->name('antrian_poliklinik.tampilan_check');
+        Route::get('/tampilan_list_panggil/{id}', 'tampilanListPanggil')->name('antrian_poliklinik.tampilan_list_panggil');
+        Route::get('/tampilan_list_pasien/{id}', 'tampilanListPasien')->name('antrian_poliklinik.tampilan_list_pasien');
+        Route::get('/tampilan_update/{id}', 'tampilanUpdate')->name('antrian_poliklinik.tampilan_update');
+    });
+});
+Route::prefix('antrian_radiologi')->group(function () {
+    Route::controller(AntrianRadiologiController::class)->group(function () {
+        Route::get('/tampilan', 'tampilan')->name('antrian_radiologi.tampilan');
+        Route::get('/tampilan_check', 'tampilanCheck')->name('antrian_radiologi.tampilan_check');
+        Route::get('/tampilan_list_panggil', 'tampilanListPanggil')->name('antrian_radiologi.tampilan_list_panggil');
+        Route::get('/tampilan_list_pasien', 'tampilanListPasien')->name('antrian_radiologi.tampilan_list_pasien');
+        Route::get('/tampilan_update', 'tampilanUpdate')->name('antrian_radiologi.tampilan_update');
     });
 });
 Route::prefix('display_bed')->group(function () {

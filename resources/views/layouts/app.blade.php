@@ -12,7 +12,7 @@
     <link href="{{ asset('vendor/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet">
     <link href="{{ asset('custom/antrian.css') }}" rel="stylesheet">
     {{-- <link href="{{ asset('vendor/DataTables/Buttons-2.0.1/css/buttons.dataTables.min.css') }}" rel="stylesheet"> --}}
-    
+    <link href="{{ asset('vendor/select2/css/select2.min.css') }}" rel="stylesheet" />
     @stack('style')
 </head>
 
@@ -33,6 +33,7 @@
             })
         </script>
     @endif
+    <script src="{{ asset('vendor/select2/js/select2.min.js') }}"></script>
     @stack('script')
 </body>
 

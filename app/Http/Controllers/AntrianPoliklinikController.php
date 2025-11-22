@@ -7,13 +7,16 @@ use Illuminate\Support\Facades\DB;
 
 class AntrianPoliklinikController extends Controller
 {
-    public function tampilan()
+    public function tampilan($kode)
     {
-        return view('antrian_poliklinik.tampilan');
+        return view('antrian_poliklinik.tampilan',compact('kode'));
     }
 
-    public function tampilanCheck()
+    public function tampilanCheck($kode)
     {
+        $antrian_dokter = DB::table('antrian_dokter')->where('id', $kode)->whereNull('deleted_at')->first();
+        $detail_dokter = str_replace('|', ',', $antrian_dokter->detail);
+        // dd($detail_dokter);
         $tanggal_masuk = date('Y-m-d');
         $query = "SELECT
                         r.id,
@@ -24,6 +27,8 @@ class AntrianPoliklinikController extends Controller
                         b.nama
                     FROM
                         registrasi r
+                    JOIN dpjp_rawat ON 
+                        dpjp_rawat.registrasi_id = r.id
                     LEFT JOIN registrasi_detail rd on
                         r.id = rd.registrasi_id
                     LEFT JOIN bagian b on
@@ -35,10 +40,10 @@ class AntrianPoliklinikController extends Controller
                         AND rd.deleted_at IS NULL
                         AND r.estimasi_dokter IS NOT NULL
                         AND r.panggil_dokter IS NULL
+                        AND dpjp_rawat.rawat_pegawai_id IN ($detail_dokter)
                     ORDER BY r.estimasi_dokter DESC
                         LIMIT 1";
         $panggil_dong = DB::connection('estes_care')->select(DB::raw($query));
-        // dd($panggil_dong);
         // $urutan_sebelumnya = Session('urutan');
         // $klinik_sebelumnya = Session('klinik');
         $no_dokter = $panggil_dong[0]->no_dokter ?? 0;
@@ -69,8 +74,10 @@ class AntrianPoliklinikController extends Controller
         ]);
     }
 
-    public function tampilanListPanggil()
+    public function tampilanListPanggil($kode)
     {
+        $antrian_dokter = DB::table('antrian_dokter')->where('id', $kode)->whereNull('deleted_at')->first();
+        $detail_dokter = str_replace('|', ',', $antrian_dokter->detail);
         $query = "SELECT
                     r.id,
                     r.no_dokter,
@@ -98,6 +105,7 @@ class AntrianPoliklinikController extends Controller
                     and r.deleted_at is null
                     and rd.deleted_at is null
                     and r.estimasi_dokter is not null
+                    AND dr.rawat_pegawai_id IN ($detail_dokter)
                     -- ar.panggil_dokter is not null
                 order by
                     r.estimasi_dokter desc
@@ -107,8 +115,10 @@ class AntrianPoliklinikController extends Controller
         return view('antrian_poliklinik.list_panggil', compact('data_kirim'));
     }
 
-    public function tampilanListPasien()
+    public function tampilanListPasien($kode)
     {
+        $antrian_dokter = DB::table('antrian_dokter')->where('id', $kode)->whereNull('deleted_at')->first();
+        $detail_dokter = str_replace('|', ',', $antrian_dokter->detail);
         $hari_ini = date('Y-m-d');
         $query = "SELECT
                         b.nama as nama_bagian,
@@ -152,6 +162,7 @@ class AntrianPoliklinikController extends Controller
                         and r.deleted_at is null
                         and rd.deleted_at is null
                         and r.estimasi_dokter is not null
+                        AND dr.rawat_pegawai_id IN ($detail_dokter)
                         -- ar.panggil_dokter is not null
                     order by
                         r.estimasi_dokter desc
@@ -164,7 +175,6 @@ class AntrianPoliklinikController extends Controller
     public function tampilanUpdate(Request $request)
     {
         DB::connection('estes_care')->table('registrasi')->where('id', $request->id)->update(['panggil_dokter' => 1]);
-
         return response()->json([
             'response' => 'berhasil',
         ]);

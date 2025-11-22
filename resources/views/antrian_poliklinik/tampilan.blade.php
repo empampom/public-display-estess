@@ -157,17 +157,17 @@
         }
 
         function refresh() {
-            $.get("{{ route('antrian_poliklinik.tampilan_list_panggil') }}", function(data) {
+            $.get("{{ route('antrian_poliklinik.tampilan_list_panggil',$kode) }}", function(data) {
                 $("#list_panggil").html(data);
             });
 
-            $.get("{{ route('antrian_poliklinik.tampilan_list_pasien') }}", function(data) {
+            $.get("{{ route('antrian_poliklinik.tampilan_list_pasien',$kode) }}", function(data) {
                 $("#list_pasien").html(data);
             });
         }
 
         function check() {
-            $.get("{{ route('antrian_poliklinik.tampilan_check') }}", function(data) {
+            $.get("{{ route('antrian_poliklinik.tampilan_check',$kode) }}", function(data) {
                 if (data.panggil == 1) {
                     panggil_nomor(data.urutan, data.klinik);
                     setTimeout(function() {
@@ -192,7 +192,7 @@
         }
 
         function update(id) {
-            $.get("{{ route('antrian_poliklinik.tampilan_update') }}" + '?id=' + id);
+            $.get("{{ route('antrian_poliklinik.tampilan_update', $kode) }}" + '?id=' + id);
         }
 
         function panggil_nomor(nomor, klinik) {

@@ -21,7 +21,9 @@
                     <div class="card-body">
                         <div class="mx-auto">
                             <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                                <a class="btn btn-primary btn-lg" href="{{ route('antrian_poliklinik.tampilan') }}">Tampilan</a>
+                                @foreach ($list_antrian_dokter as $item)
+                                    <a class="btn btn-primary btn-lg" href="{{ route('antrian_poliklinik.tampilan',$item->id) }}">Tampilan {{ $item->nama }}</a>
+                                @endforeach
                             </div>
                         </div>
                     </div>
@@ -40,6 +42,22 @@
                                 <a class="btn btn-primary btn-lg" href="{{ route('display_bed.tampilan') }}">Tampilan</a>
                                 <a class="btn btn-secondary btn-lg" href="{{ route('display_bed.visualisasi') }}">Visualisasi</a>
                                 <a class="btn btn-info btn-lg" href="{{ route('display_bed.visualisasi_display') }}">Display</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header">
+                        <h1 class="display-4 fw-bold">Antrian Radiologi</h1>
+                    </div>
+                    <div class="card-body">
+                        <div class="mx-auto">
+                            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                                <a class="btn btn-primary btn-lg" href="{{ route('antrian_radiologi.tampilan') }}">Tampilan</a>
                             </div>
                         </div>
                     </div>

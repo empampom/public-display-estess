@@ -464,7 +464,8 @@ class AntrianUrutanController extends Controller
 
     public function perjanjian_radiologi()
     {
-        $bagian = DB::connection('estes_care')->select(DB::raw("SELECT * FROM bagian WHERE referensi_bagian = 6"));
+        $bagian = DB::connection('estes_care')->select(DB::raw("SELECT * FROM bagian WHERE referensi_id in (7,8,10)"));
+
         return view('antrian_urutan/perjanjian_radiologi', compact('bagian'));
     }
 
@@ -652,8 +653,7 @@ class AntrianUrutanController extends Controller
             $tanggal_akhir = date('Y-m-d 23:59:59', strtotime($_GET['tgl_akhir']));
             if (!empty($_GET['bagian'])) {
                 if ($_GET['bagian'] != "ALL") {
-                    echo "ok";
-                    $bagian = " and or2.bagian_id = " . $_GET['bagian'];
+                    $bagian = " AND pemesanan_radiologi.bagian_id = " . $_GET['bagian'];
                 }
             }
         }
@@ -696,7 +696,7 @@ class AntrianUrutanController extends Controller
         //                 and or2.status_batal is null
         //                 -- and or2.bagian_id = 7
         //                 and or2.input_time between '$tanggal_awal' AND '$tanggal_akhir' ";
-        $query = "select
+        $query = "SELECT
                         p.nama_pasien,
                         p.tgl_lahir,
                         p.no_mr,
