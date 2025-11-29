@@ -45,16 +45,11 @@
                                                     <input name="jenis_periksa_lab" type="hidden" value="{{ $item['jenis_periksa_lab'] }}">
                                                     <input name="tgl_order" type="hidden" value="{{ date('d-m-Y', strtotime($item['input_time'])) }}">
                                                     <input name="tgl_kontrol" type="hidden" value="{{ date('d-m-Y', strtotime($item2->tanggal_masuk)) }}">
-                                                    @php
-                                                        if ($item['nama_bagian'] == $item2->nama_bagian) {
-                                                            $status_disabled = '';
-                                                        } else {
-                                                            $status_disabled = 'disabled';
-                                                        }
-                                                    @endphp
-                                                    <input {{ $status_disabled }} class="form-control" max="{{ $item2->tanggal_masuk }}" min="{{ \Carbon\Carbon::parse($item2->tanggal_masuk)->subDays(3)->format('Y-m-d') }}" name="tanggalnya" required type="date">
-                                                    {{-- <a href="" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</a></td> --}}
-                                                    <button class="badge rounded-pill text-bg-success fw-bold w-100" type="submit">Perjanjian</button>
+                                                    @if ($item['nama_bagian'] == $item2->nama_bagian)
+                                                        <input class="form-control" max="{{ $item2->tanggal_masuk }}" min="{{ \Carbon\Carbon::parse($item2->tanggal_masuk)->subDays(3)->format('Y-m-d') }}" name="tanggalnya" required type="date">
+                                                        {{-- <a href="" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</a></td> --}}
+                                                        <button class="badge rounded-pill text-bg-success fw-bold w-100" type="submit">Perjanjian</button>
+                                                    @endif
                                                 </form>
                                             </td>
                                         </tr>
