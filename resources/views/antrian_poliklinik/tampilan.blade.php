@@ -125,6 +125,7 @@
     <audio id="audio_bag_47" src="{{ asset('audio/bag_47.mp3') }}"></audio>
     <audio id="audio_bag_51" src="{{ asset('audio/bag_51.mp3') }}"></audio>
     <audio id="audio_bag_65" src="{{ asset('audio/bag_65.mp3') }}"></audio>
+    <audio id="audio_bag_89" src="{{ asset('audio/bag_89.mp3') }}"></audio>
 @endsection
 
 @push('script')
