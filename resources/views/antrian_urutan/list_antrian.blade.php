@@ -29,7 +29,7 @@
                                         <button class="btn btn-secondary btn-sm print_nih" type="button" value="{{ $antrian_urutan->id }}">Cetak</button>
                                     </td>
                                     <td class="text-center">
-                                        @if (!empty($antrian_urutan->chechkin))
+                                        @if (!empty($antrian_urutan->checkin))
                                             <span class="badge rounded-pill text-bg-success fw-bold">Pasien Sudah Di RS</span>
                                         @else
                                             <span class="badge rounded-pill text-bg-danger fw-bold">Pasien Belum di RS</span>
@@ -43,7 +43,7 @@
                                     <td class="text-center">
                                         <span class="badge rounded-pill text-bg-success fw-bold">Selesai
                                         </span>
-                                        @if (!empty($antrian_urutan->chechkin))
+                                        @if (!empty($antrian_urutan->checkin))
                                             <span class="badge rounded-pill text-bg-success fw-bold">Pasien Sudah Di RS</span>
                                         @else
                                             <span class="badge rounded-pill text-bg-danger fw-bold">Pasien Belum di RS</span>
