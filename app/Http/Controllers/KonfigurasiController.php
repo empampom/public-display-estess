@@ -7,6 +7,17 @@ use Illuminate\Support\Facades\DB;
 
 class KonfigurasiController extends Controller
 {
+
+public function __construct()
+    {
+        // Middleware closure untuk cek session login konfigurasi
+        $this->middleware(function ($request, $next) {
+            if (!session('is_konfigurasi_login')) {
+                return redirect()->route('login.konfigurasi');
+            }
+            return $next($request);
+        });
+    }
     public function index()
     {
         $list_antrian = DB::table('antrian')

@@ -10,6 +10,7 @@ use App\Http\Controllers\KonfigurasiController;
 use App\Http\Controllers\AntrianUrutanController;
 use App\Http\Controllers\AntrianPoliklinikController;
 use App\Http\Controllers\AntrianRadiologiController;
+use App\Http\Controllers\LoginController;
 
 Route::get('/', function () {
     $list_antrian = DB::table('antrian')
@@ -27,6 +28,12 @@ Route::get('/', function () {
 Route::controller(AjaxController::class)->group(function () {
     Route::post('/cari_pasien', 'CariPasien')->name('cari_pasien');
 });
+
+// Login Konfigurasi
+Route::get('/login-konfigurasi', [LoginController::class, 'showLoginForm'])->name('login.konfigurasi');
+Route::post('/login-konfigurasi', [LoginController::class, 'login'])->name('login.konfigurasi');
+Route::post('/logout-konfigurasi', [LoginController::class, 'logout'])->name('logout.konfigurasi');
+
 Route::prefix('konfigurasi')->group(function () {
     Route::controller(KonfigurasiController::class)->group(function () {
         Route::get('/', 'index')->name('konfigurasi.index');

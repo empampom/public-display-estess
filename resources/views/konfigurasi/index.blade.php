@@ -1,14 +1,55 @@
 @extends('layouts/app')
 
+@push('style')
+        <!-- Modal Bootstrap untuk Login -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+                .modal-backdrop.show { opacity: 0.8; }
+        </style>
+@endpush
+
+@section('modal')
+<!-- Modal Login -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="loginModalLabel">Login Konfigurasi</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="passwordKonfigurasi" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="passwordKonfigurasi" autocomplete="off">
+                    <div class="invalid-feedback" id="loginError">Password salah. Silakan coba lagi.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnLoginKonfigurasi">Login</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
 @section('content')
     <div class="container-fluid my-3">
         <div class="row mb-2">
             <div class="col-12">
                 <div class="card border-primary">
-                    <div class="card-header d-flex justify-content-between">
-                        <button class="btn btn-secondary btn-sm kembali">Kembali</button>
-                        <h1 class="fw-bold">Konfigurasi Antrian</h1>
-                        <button class="btn btn-primary btn-sm tambah">Tambah</button>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <button class="btn btn-secondary btn-sm kembali">Kembali</button>
+                        </div>
+                        <h1 class="fw-bold mb-0">Konfigurasi Antrian</h1>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-primary btn-sm tambah">Tambah</button>
+                            <form method="POST" action="{{ route('logout.konfigurasi') }}" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Logout dari konfigurasi?')">
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
                     </div>
                     <div class="card-body">
                         <div class="row mb-2">
@@ -138,7 +179,48 @@
 @endsection
 
 @push('script')
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Modal login muncul saat halaman dibuka
+        $(document).ready(function() {
+            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            loginModal.show();
+
+            let attempt = 0;
+            const maxAttempt = 3;
+            const passwordBenar = "@lay_konfigurasi";
+
+            function resetInput() {
+                $('#passwordKonfigurasi').val("").removeClass('is-invalid');
+                $('#loginError').hide();
+            }
+
+            $('#btnLoginKonfigurasi').click(function() {
+                const input = $('#passwordKonfigurasi').val();
+                if (input === passwordBenar) {
+                    loginModal.hide();
+                    resetInput();
+                } else {
+                    attempt++;
+                    $('#passwordKonfigurasi').addClass('is-invalid');
+                    $('#loginError').show();
+                    if (attempt >= maxAttempt) {
+                        alert('Password anda salah silahkan menghubungi IT');
+                        window.location.href = "{{ url('/') }}";
+                    }
+                }
+            });
+
+            $('#passwordKonfigurasi').on('input', function() {
+                $(this).removeClass('is-invalid');
+                $('#loginError').hide();
+            });
+        });
+
+        // ...existing code...
         $(".kembali").click(function() {
             window.location.href = "{{ route('home') }}";
         });
