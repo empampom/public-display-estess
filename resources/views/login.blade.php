@@ -51,7 +51,7 @@
 <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
     <div class="login-card card border-0 shadow-lg" style="width: 370px;">
         <div class="text-center mb-3">
-            <img src="{{ asset('images/logo/favicon.png') }}" alt="Logo" class="login-logo rounded-circle shadow-sm">
+            <img src="{{ asset(env('URL_LOGO') ?? 'images/logo/favicon.png') }}" alt="Logo" class="login-logo rounded-circle shadow-sm">
             <h4 class="login-title mb-0">Login Konfigurasi</h4>
         </div>
         <div class="card-body p-0">

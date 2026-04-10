@@ -7,7 +7,7 @@
     <meta name="author" content="empampom">
     <meta name="mobile-web-app-capable" content="yes">
     <title>{{ env('APP_NAME_PUBLIC_DISPLAY') }}</title>
-    <link type="image/png" href="{{ asset('images/logo/favicon.png') }}" rel="icon">
+    <link type="image/png" href="{{ asset(env('URL_LOGO') ?? 'images/logo/favicon.png') }}" rel="icon">
     <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet">
     <link href="{{ asset('custom/antrian.css') }}" rel="stylesheet">
