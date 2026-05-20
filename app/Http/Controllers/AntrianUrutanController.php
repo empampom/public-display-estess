@@ -640,7 +640,13 @@ class AntrianUrutanController extends Controller
             // dd($data);
         }
 
-        return view('antrian_urutan/list_perjanjian', compact('data'));
+        $tanggal_merah_db = DB::connection('estes_care')->select(DB::raw("SELECT tanggal FROM hari_libur WHERE tanggal >= '$tanggal_awal' AND deleted_at is null"));
+        $tanggal_merah = [];
+        foreach ($tanggal_merah_db as $t) {
+            $tanggal_merah[] = date('Y-m-d', strtotime($t->tanggal));
+        }
+
+        return view('antrian_urutan/list_perjanjian', compact('data', 'tanggal_merah'));
     }
 
     public function perjanjianRadiologiRefresh()

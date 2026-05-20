@@ -1,7 +1,4 @@
-@extends('layouts/app')
-@push('style')
-    <link href="{{ asset('vendor/DataTables/datatables.min.css') }}" rel="stylesheet">
-@endpush
+
 
 <div class="row">
     <div class="col">
@@ -46,7 +43,7 @@
                                                     <input name="tgl_order" type="hidden" value="{{ date('d-m-Y', strtotime($item['input_time'])) }}">
                                                     <input name="tgl_kontrol" type="hidden" value="{{ date('d-m-Y', strtotime($item2->tanggal_masuk)) }}">
                                                     @if ($item['nama_bagian'] == $item2->nama_bagian)
-                                                        <input class="form-control" max="{{ $item2->tanggal_masuk }}" min="{{ \Carbon\Carbon::parse($item2->tanggal_masuk)->subDays(3)->format('Y-m-d') }}" name="tanggalnya" required type="date">
+                                                        <input class="form-control datepicker-perjanjian" max="{{ $item2->tanggal_masuk }}" min="{{ \Carbon\Carbon::parse($item2->tanggal_masuk)->subDays(3)->format('Y-m-d') }}" name="tanggalnya" required type="text" placeholder="Pilih Tanggal" style="background-color: white;">
                                                         {{-- <a href="" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</a></td> --}}
                                                         <button class="badge rounded-pill text-bg-success fw-bold w-100" type="submit">Perjanjian</button>
                                                     @endif
@@ -64,15 +61,82 @@
     </div>
 </div>
 
-@push('script')
-    <script src="{{ asset('vendor/DataTables/datatables.min.js') }}"></script>
-    <script>
-        console.log('ok');
-        $(document).ready(function() {
-            // $('#datatable1').DataTable();
-            new DataTable('#datatable1', {
-                lengthChange: false
-            });
+<style>
+    /* Styling hari minggu di kalender */
+    .flatpickr-day.hari-minggu:not(.prevMonthDay):not(.nextMonthDay) {
+        color: #d9534f !important;
+    }
+    .flatpickr-day.hari-minggu.disabled:not(.prevMonthDay):not(.nextMonthDay) {
+        color: #a94442 !important;
+        background-color: #f9f2f2 !important;
+    }
+    
+    /* Styling libur nasional di kalender */
+    .flatpickr-day.libur-nasional:not(.prevMonthDay):not(.nextMonthDay) {
+        color: #d9534f !important;
+        font-weight: bold !important;
+    }
+    .flatpickr-day.libur-nasional.disabled:not(.prevMonthDay):not(.nextMonthDay) {
+        color: #a94442 !important;
+        background-color: #f2dede !important;
+        border-color: #ebccd1 !important;
+    }
+</style>
+
+<script>
+    console.log('ok');
+    $(document).ready(function() {
+        var table = new DataTable('#datatable1', {
+            lengthChange: false
         });
-    </script>
-@endpush
+
+        var tanggal_merah = {!! json_encode($tanggal_merah ?? []) !!};
+        
+        function initFlatpickr() {
+            $(".datepicker-perjanjian:not(.flatpickr-input)").flatpickr({
+                dateFormat: "Y-m-d",
+                disable: [
+                    function(date) {
+                        // return true to disable
+                        // Disable Sundays (0)
+                        if (date.getDay() === 0) {
+                            return true;
+                        }
+                        
+                        // Disable holidays
+                        var dateString = flatpickr.formatDate(date, "Y-m-d");
+                        
+                        if (tanggal_merah.includes(dateString)) {
+                            return true;
+                        }
+                        
+                        return false;
+                    }
+                ],
+                onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    var dateString = flatpickr.formatDate(dayElem.dateObj, "Y-m-d");
+                    if (tanggal_merah.includes(dateString)) {
+                        dayElem.classList.add("libur-nasional");
+                    }
+                    if (dayElem.dateObj.getDay() === 0) {
+                        dayElem.classList.add("hari-minggu");
+                    }
+                },
+                onReady: function(selectedDates, dateStr, instance) {
+                    var min = instance.element.getAttribute('min');
+                    var max = instance.element.getAttribute('max');
+                    if (min) instance.set('minDate', min);
+                    if (max) instance.set('maxDate', max);
+                }
+            });
+        }
+
+        // Initialize on first load
+        initFlatpickr();
+
+        // Re-initialize on DataTable draw event (pagination, sort, search)
+        table.on('draw', function() {
+            initFlatpickr();
+        });
+    });
+</script>
