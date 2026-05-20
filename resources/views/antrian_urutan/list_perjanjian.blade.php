@@ -81,6 +81,16 @@
         background-color: #f2dede !important;
         border-color: #ebccd1 !important;
     }
+
+    /* Styling input datepicker agar tidak kepotong */
+    .datepicker-perjanjian {
+        font-size: 13px !important;
+        padding: 5px 8px !important;
+        height: auto !important;
+        text-align: center;
+        min-width: 115px !important;
+        display: inline-block !important;
+    }
 </style>
 
 <script>
