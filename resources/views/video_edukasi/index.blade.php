@@ -1,0 +1,217 @@
+@extends('layouts/app')
+
+@push('style')
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .modal-backdrop.show { opacity: 0.8; }
+    </style>
+@endpush
+
+@section('modal')
+<!-- Modal Login -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="loginModalLabel">Login Konfigurasi</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="passwordKonfigurasi" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="passwordKonfigurasi" autocomplete="off">
+                    <div class="invalid-feedback" id="loginError">Password salah. Silakan coba lagi.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnLoginKonfigurasi">Login</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('content')
+    <div class="container-fluid my-3">
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <button class="btn btn-secondary btn-sm kembali">Kembali</button>
+                        </div>
+                        <h1 class="fw-bold mb-0">Konten Video Edukasi</h1>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-primary btn-sm tambah">Tambah</button>
+                            <form method="POST" action="{{ route('logout.konfigurasi') }}" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Logout dari konfigurasi?')">
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <div id="form"></div>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle">
+                                        <thead>
+                                            <th>#</th>
+                                            <th>Urutan</th>
+                                            <th>Judul</th>
+                                            <th>Tipe</th>
+                                            <th>Sumber</th>
+                                            <th>Aktif</th>
+                                            <th>Action</th>
+                                        </thead>
+                                        <tbody>
+                                            @forelse ($list_video as $video)
+                                                <tr>
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ $video->urutan }}</td>
+                                                    <td>{{ $video->judul }}</td>
+                                                    <td>
+                                                        @if ($video->tipe == 'youtube')
+                                                            <span class="badge bg-danger">YouTube</span>
+                                                        @else
+                                                            <span class="badge bg-secondary">File</span>
+                                                        @endif
+                                                    </td>
+                                                    <td style="max-width: 320px; word-break: break-all;">
+                                                        <a href="{{ $video->tipe == 'youtube' ? $video->url : asset($video->url) }}" target="_blank">
+                                                            {{ $video->tipe == 'youtube' ? $video->url : basename($video->url) }}
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        @if ($video->flag_aktif == 1)
+                                                            <svg class="bi bi-check text-success" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                                                <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                                                            </svg>
+                                                        @else
+                                                            <svg class="bi bi-x text-danger" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                                                <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
+                                                            </svg>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-warning btn-sm edit" value="{{ $video->id }}">Edit</button>
+                                                        <button class="btn btn-danger btn-sm hapus" value="{{ $video->id }}">Hapus</button>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="7" class="text-center text-muted">Belum ada video edukasi.</td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('script')
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            loginModal.show();
+
+            let attempt = 0;
+            const maxAttempt = 3;
+            const passwordBenar = "@lay_konfigurasi";
+
+            function resetInput() {
+                $('#passwordKonfigurasi').val("").removeClass('is-invalid');
+                $('#loginError').hide();
+            }
+
+            $('#btnLoginKonfigurasi').click(function() {
+                const input = $('#passwordKonfigurasi').val();
+                if (input === passwordBenar) {
+                    loginModal.hide();
+                    resetInput();
+                } else {
+                    attempt++;
+                    $('#passwordKonfigurasi').addClass('is-invalid');
+                    $('#loginError').show();
+                    if (attempt >= maxAttempt) {
+                        alert('Password anda salah silahkan menghubungi IT');
+                        window.location.href = "{{ url('/') }}";
+                    }
+                }
+            });
+
+            $('#passwordKonfigurasi').on('input', function() {
+                $(this).removeClass('is-invalid');
+                $('#loginError').hide();
+            });
+        });
+
+        $(".kembali").click(function() {
+            window.location.href = "{{ route('home') }}";
+        });
+        $(".tambah").click(function() {
+            $.post("{{ route('video_edukasi.form') }}", {
+                    _token: "{{ csrf_token() }}",
+                    action: 'create'
+                },
+                function(data) {
+                    $("#form").html(data);
+                });
+        });
+        $(".edit").click(function() {
+            $.post("{{ route('video_edukasi.form') }}", {
+                    _token: "{{ csrf_token() }}",
+                    action: 'edit',
+                    id: $(this).val()
+                },
+                function(data) {
+                    $("#form").html(data);
+                });
+        });
+        $(".hapus").click(function() {
+            var id = $(this).val();
+            Swal.fire({
+                title: 'Yakin ingin menghapus data?',
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yakin',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var form = document.createElement("form");
+                    var csrf = document.createElement("input");
+                    var input = document.createElement("input");
+                    form.method = "post";
+                    form.action = "{{ route('video_edukasi.destroy') }}";
+                    csrf.type = "hidden";
+                    csrf.name = "_token";
+                    csrf.value = "{{ csrf_token() }}";
+                    input.type = "hidden";
+                    input.name = "id";
+                    input.value = id;
+                    form.appendChild(csrf);
+                    form.appendChild(input);
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            })
+        });
+    </script>
+@endpush

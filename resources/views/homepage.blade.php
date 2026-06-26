@@ -101,6 +101,7 @@
                         <div class="mx-auto">
                             <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
                                 <a class="btn btn-primary btn-lg" href="{{ route('konfigurasi.index') }}">Antrian</a>
+                                <a class="btn btn-info btn-lg" href="{{ route('video_edukasi.index') }}">Video Edukasi</a>
                             </div>
                         </div>
                     </div>

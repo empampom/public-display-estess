@@ -10,6 +10,7 @@ use App\Http\Controllers\KonfigurasiController;
 use App\Http\Controllers\AntrianUrutanController;
 use App\Http\Controllers\AntrianPoliklinikController;
 use App\Http\Controllers\AntrianRadiologiController;
+use App\Http\Controllers\VideoEdukasiController;
 use App\Http\Controllers\LoginController;
 
 Route::get('/', function () {
@@ -118,6 +119,16 @@ Route::prefix('laporan')->group(function () {
         Route::get('/laporan_form/{antrian_id}', 'laporanForm')->name('antrian_urutan.laporan_form');
         Route::post('/laporan_hasil', 'laporanHasil')->name('antrian_urutan.laporan_hasil');
         // Route::get('/export/{antrian_id}', 'export')->name('antrian_urutan.export');
+    });
+});
+
+Route::prefix('video_edukasi')->group(function () {
+    Route::controller(VideoEdukasiController::class)->group(function () {
+        Route::get('/', 'index')->name('video_edukasi.index');
+        Route::post('/form', 'form')->name('video_edukasi.form');
+        Route::post('/store', 'store')->name('video_edukasi.store');
+        Route::post('/update', 'update')->name('video_edukasi.update');
+        Route::post('/destroy', 'destroy')->name('video_edukasi.destroy');
     });
 });
 

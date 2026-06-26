@@ -45,7 +45,12 @@
 @endpush
 
 @section('content')
+    @php
+        $hasVideo = ($list_video_edukasi ?? collect())->isNotEmpty();
+    @endphp
     <div class="row h-100">
+        <div class="{{ $hasVideo ? 'col-9' : 'col-12' }} h-100">
+            <div class="row h-100">
         <div class="col-4 h-100 text-center">
             <div class="row h-100" id="list_panggil">
             </div>
@@ -76,6 +81,13 @@
                 </div>
             </div>
         </div>
+            </div>
+        </div>
+        @if ($hasVideo)
+            <div class="col-3 h-100">
+                @include('partials.video_edukasi')
+            </div>
+        @endif
     </div>
     <audio id="audio_nomor_urut" src="{{ asset('audio/nomor_urut.mp3') }}"></audio>
     <audio id="audio_memasuki_klinik" src="{{ asset('audio/memasuki_klinik.mp3') }}"></audio>
@@ -201,6 +213,7 @@
 
         function panggil_nomor(nomor, klinik) {
             total_waktu = 0;
+            if (window.VideoEdukasi) window.VideoEdukasi.duck();
             setTimeout(function() {
                 play('audio_pasien_selanjutnya');
             }, total_waktu);
@@ -224,6 +237,8 @@
             // setTimeout(function() {
             //     play('audio_bag_' + klinik);
             // }, total_waktu);
+
+            if (window.VideoEdukasi) setTimeout(window.VideoEdukasi.unduck, total_waktu + 1500);
         }
     </script>
 @endpush

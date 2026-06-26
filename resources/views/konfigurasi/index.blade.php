@@ -145,7 +145,7 @@
                                                         @endphp
                                                         <ul>
                                                             @foreach ($list_dokter as $item)
-                                                                <li>{{ $dokter[$item] }}</li>
+                                                                <li>{{ $dokter[$item] ?? null }}</li>
                                                             @endforeach
                                                         </ul>
                                                     </td>

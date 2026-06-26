@@ -9,7 +9,15 @@ class AntrianRadiologiController extends Controller
 {
     public function tampilan()
     {
-        return view('antrian_radiologi.tampilan');
+        $list_video_edukasi = DB::table('video_edukasi')
+            ->select('tipe', 'url')
+            ->where('flag_aktif', 1)
+            ->whereNull('deleted_at')
+            ->orderBy('urutan')
+            ->orderBy('judul')
+            ->get();
+
+        return view('antrian_radiologi.tampilan', compact('list_video_edukasi'));
     }
 
     public function tampilanCheck()

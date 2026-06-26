@@ -9,7 +9,15 @@ class AntrianPoliklinikController extends Controller
 {
     public function tampilan($kode)
     {
-        return view('antrian_poliklinik.tampilan',compact('kode'));
+        $list_video_edukasi = DB::table('video_edukasi')
+            ->select('tipe', 'url')
+            ->where('flag_aktif', 1)
+            ->whereNull('deleted_at')
+            ->orderBy('urutan')
+            ->orderBy('judul')
+            ->get();
+
+        return view('antrian_poliklinik.tampilan', compact('kode', 'list_video_edukasi'));
     }
 
     public function tampilanCheck($kode)

@@ -861,7 +861,15 @@ class AntrianUrutanController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('antrian_urutan/tampilan', compact('tanggal', 'antrian', 'list_antrian_loket'));
+        $list_video_edukasi = DB::table('video_edukasi')
+            ->select('tipe', 'url')
+            ->where('flag_aktif', 1)
+            ->whereNull('deleted_at')
+            ->orderBy('urutan')
+            ->orderBy('judul')
+            ->get();
+
+        return view('antrian_urutan/tampilan', compact('tanggal', 'antrian', 'list_antrian_loket', 'list_video_edukasi'));
     }
 
     public function antrianTerakhir($antrian_id)

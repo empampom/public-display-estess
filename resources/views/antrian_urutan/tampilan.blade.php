@@ -45,7 +45,12 @@
 @endpush
 
 @section('content')
+    @php
+        $hasVideo = ($list_video_edukasi ?? collect())->isNotEmpty();
+    @endphp
     <div class="row h-100">
+        <div class="{{ $hasVideo ? 'col-8' : 'col-12' }} h-100">
+            <div class="row h-100">
         <div class="col-12 text-center fw-bold" style="height: 15%">
             <div class="card border-success">
                 <div class="card-body bg-header" style="font-size: 65px">
@@ -120,6 +125,13 @@
                 </div>
             </div>
         </div>
+            </div>
+        </div>
+        @if ($hasVideo)
+            <div class="col-4 h-100">
+                @include('partials.video_edukasi')
+            </div>
+        @endif
     </div>
     <audio id="audio_nomor_urut" src="{{ asset('audio/nomor_urut.mp3') }}"></audio>
     <audio id="audio_mengambil_obat" src="{{ asset('audio/mengambil_obat.mp3') }}"></audio>
@@ -237,6 +249,7 @@
             var total_waktu = 0;
             var antrian = '{{ Str::lower($antrian->nama) }}';
             if (nomor < 1000 && nomor > 0) {
+                if (window.VideoEdukasi) window.VideoEdukasi.duck();
                 setTimeout(function() {
                     play('audio_nomor_urut');
                 }, total_waktu);
@@ -328,6 +341,7 @@
                         total_waktu = total_waktu + 500;
                 }
                 setTimeout(update(id), total_waktu);
+                if (window.VideoEdukasi) setTimeout(window.VideoEdukasi.unduck, total_waktu + 800);
             }
         }
     </script>
