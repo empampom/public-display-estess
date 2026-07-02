@@ -1,5 +1,4 @@
 @extends('layouts/app')
-
 @push('style')
     <style>
         body {
@@ -43,7 +42,6 @@
         }
     </style>
 @endpush
-
 @section('content')
     @php
         $hasVideo = ($list_video_edukasi ?? collect())->isNotEmpty();
@@ -51,43 +49,43 @@
     <div class="row h-100">
         <div class="{{ $hasVideo ? 'col-9' : 'col-12' }} h-100">
             <div class="row h-100">
-        <div class="col-4 h-100 text-center">
-            <div class="row h-100" id="list_panggil">
-            </div>
-        </div>
-        <div class="col-8 h-100">
-            <div class="row h-100">
-                <div class="col-12 pb-2" id="list_pasien" style="height: 90%">
+                <div class="col-4 h-100 text-center">
+                    <div class="row h-100" id="list_panggil">
+                    </div>
                 </div>
-                <div class="col-8 pt-2" style="height: 10%">
-                    <div class="card border-success h-100 h4">
-                        <div class="card-body bg-content d-flex align-items-center justify-content-center">
-                            <table class="table table-borderless pb-0 mb-0">
-                                <tr>
-                                    <td class="bg-green"></td>
-                                    <td>Masih Praktek</td>
-                                    <td class="bg-red"></td>
-                                    <td>Selesai Praktek</td>
-                                </tr>
-                            </table>
+                <div class="col-8 h-100">
+                    <div class="row h-100">
+                        <div class="col-12 pb-2" id="list_pasien" style="height: 90%">
+                        </div>
+                        <div class="col-8 pt-2" style="height: 10%">
+                            <div class="card border-success h-100 h4">
+                                <div class="card-body bg-content d-flex align-items-center justify-content-center">
+                                    <table class="table table-borderless pb-0 mb-0">
+                                        <tr>
+                                            <td class="bg-green"></td>
+                                            <td>Masih Praktek</td>
+                                            <td class="bg-red"></td>
+                                            <td>Selesai Praktek</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4 pt-2" style="height: 10%">
+                            <div class="card border-success h-100 h4">
+                                <div class="card-body bg-content d-flex align-items-center justify-content-center">
+                                    <strong>{{ date('d F Y') }}</strong>
+                                    &nbsp;
+                                    <strong id='hour'>00</strong>
+                                    <span class="colon">:</span>
+                                    <strong id='minute'>00</strong>
+                                    <span class="colon">:</span>
+                                    <strong id='second'>00</strong>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-4 pt-2" style="height: 10%">
-                    <div class="card border-success h-100 h4">
-                        <div class="card-body bg-content d-flex align-items-center justify-content-center">
-                            <strong>{{ date('d F Y') }}</strong>
-                            &nbsp;
-                            <strong id='hour'>00</strong>
-                            <span class="colon">:</span>
-                            <strong id='minute'>00</strong>
-                            <span class="colon">:</span>
-                            <strong id='second'>00</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
             </div>
         </div>
         @if ($hasVideo)
@@ -138,14 +136,14 @@
     <audio id="audio_bag_51" src="{{ asset('audio/bag_51.mp3') }}"></audio>
     <audio id="audio_bag_65" src="{{ asset('audio/bag_65.mp3') }}"></audio>
     <audio id="audio_bag_89" src="{{ asset('audio/bag_89.mp3') }}"></audio>
+    <audio id="audio_peg_44" src="{{ asset('audio/peg_44.mp3') }}"></audio>
+    <audio id="audio_peg_449" src="{{ asset('audio/peg_449.mp3') }}"></audio>
 @endsection
-
 @push('script')
     <script>
         const hour = document.getElementById('hour');
         const minute = document.getElementById('minute');
         const second = document.getElementById('second');
-
         $(document).ready(function() {
             setInterval(showCurrentTime, 1000);
             setInterval(check, 5000);
@@ -170,19 +168,18 @@
         }
 
         function refresh() {
-            $.get("{{ route('antrian_poliklinik.tampilan_list_panggil',$kode) }}", function(data) {
+            $.get("{{ route('antrian_poliklinik.tampilan_list_panggil', $kode) }}", function(data) {
                 $("#list_panggil").html(data);
             });
-
-            $.get("{{ route('antrian_poliklinik.tampilan_list_pasien',$kode) }}", function(data) {
+            $.get("{{ route('antrian_poliklinik.tampilan_list_pasien', $kode) }}", function(data) {
                 $("#list_pasien").html(data);
             });
         }
 
         function check() {
-            $.get("{{ route('antrian_poliklinik.tampilan_check',$kode) }}", function(data) {
+            $.get("{{ route('antrian_poliklinik.tampilan_check', $kode) }}", function(data) {
                 if (data.panggil == 1) {
-                    panggil_nomor(data.urutan, data.klinik);
+                    panggil_nomor(data.urutan, data.klinik, data.pegawai);
                     setTimeout(function() {
                         update(data.id);
                     }, 4000);
@@ -208,7 +205,7 @@
             $.get("{{ route('antrian_poliklinik.tampilan_update', $kode) }}" + '?id=' + id);
         }
 
-        function panggil_nomor(nomor, klinik) {
+        function panggil_nomor(nomor, klinik, pegawai) {
             total_waktu = 0;
             if (window.VideoEdukasi) window.VideoEdukasi.duck();
             if (nomor < 1000 && nomor > 0) {
@@ -216,7 +213,6 @@
                     play('audio_nomor_urut');
                 }, total_waktu);
                 total_waktu = total_waktu + 1100;
-
                 if (nomor.toString().length == 3) {
                     if (nomor.toString().substr(0, 1) == 1) {
                         setTimeout(function() {
@@ -234,12 +230,10 @@
                         }, total_waktu);
                         total_waktu = total_waktu + 800;
                     }
-
                     if (nomor % 100 != 0) {
                         nomor = parseInt(nomor.toString().substr(1, 2));
                     }
                 }
-
                 if (nomor.toString().length == 2 && nomor >= 20) {
                     let angka_depan = nomor.toString().substr(0, 1);
                     setTimeout(function() {
@@ -250,12 +244,10 @@
                         play('audio_puluh');
                     }, total_waktu);
                     total_waktu = total_waktu + 800;
-
                     if (nomor % 10 != 0) {
                         nomor = nomor.toString().substr(1, 1);
                     }
                 }
-
                 if (nomor <= 19) {
                     setTimeout(function() {
                         play('audio_' + nomor);
@@ -272,11 +264,13 @@
                 play('audio_memasuki_klinik');
             }, total_waktu);
             total_waktu = total_waktu + 1700;
-
             setTimeout(function() {
                 play('audio_bag_' + klinik);
             }, total_waktu);
-
+            total_waktu = total_waktu + 1500;
+            setTimeout(function() {
+                play('audio_peg_' + pegawai);
+            }, total_waktu);
             if (window.VideoEdukasi) setTimeout(window.VideoEdukasi.unduck, total_waktu + 2000);
         }
     </script>

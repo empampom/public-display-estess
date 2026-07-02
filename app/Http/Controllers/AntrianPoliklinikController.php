@@ -32,7 +32,8 @@ class AntrianPoliklinikController extends Controller
                         r.panggil_dokter,
                         r.estimasi_dokter,
                         b.id as bagian_id,
-                        b.nama
+                        b.nama,
+                        dpjp_rawat.rawat_pegawai_id
                     FROM
                         registrasi r
                     JOIN dpjp_rawat ON 
@@ -61,6 +62,7 @@ class AntrianPoliklinikController extends Controller
             $id = $panggil_dong[0]->id;
             $urutan = $panggil_dong[0]->no_dokter;
             $klinik = $panggil_dong[0]->bagian_id;
+            $pegawai = $panggil_dong[0]->rawat_pegawai_id ?? 0;
             // session([
             //     'urutan' => $urutan,
             //     'bagian_id' => $klinik,
@@ -72,6 +74,7 @@ class AntrianPoliklinikController extends Controller
             $id = 0;
             $urutan = 0;
             $klinik = 0;
+            $pegawai = 0;
         }
 
         return response()->json([
@@ -79,6 +82,7 @@ class AntrianPoliklinikController extends Controller
             'id' => $id,
             'urutan' => $urutan,
             'klinik' => $klinik,
+            'pegawai' => $pegawai ?? 0,
         ]);
     }
 
