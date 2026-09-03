@@ -1,5 +1,3 @@
-
-
 <div class="row">
     <div class="col">
         <h1 class="text-center">List Perjanjian</h1>
@@ -13,6 +11,7 @@
                         <th>Asal Order</th>
                         <th>Jenis Pemeriksaan</th>
                         <th>Tanggal Order</th>
+                        <th>Tanggal Pemeriksaan</th>
                         <th>Kontrol Selanjutnya</th>
                     </tr>
                 </thead>
@@ -26,12 +25,14 @@
                             <td>{{ $item['nama_bagian'] }}</td>
                             <td>{!! $item['jenis_periksa_lab'] !!}</td>
                             <td>{{ date('d-m-Y', strtotime($item['input_time'])) }}</td>
+                            <td>{{ $item['tgl_pemeriksaan'] }}</td>
                             <td>
                                 <table class="table table-striped">
                                     @foreach ($item['kunjungan_selanjutnya'] as $item2)
                                         <tr>
                                             <td>{{ $item2->id }}</td>
                                             <td>{{ $item2->tanggal_masuk }}</td>
+                                            <td>{{ $item2->tanggal_pemeriksaan }}</td>
                                             <td>{{ $item2->nama_bagian }}</td>
                                             <td>
                                                 <form action="{{ route('antrian_urutan.perjanjian_print') }}" method="GET">
@@ -43,7 +44,7 @@
                                                     <input name="tgl_order" type="hidden" value="{{ date('d-m-Y', strtotime($item['input_time'])) }}">
                                                     <input name="tgl_kontrol" type="hidden" value="{{ date('d-m-Y', strtotime($item2->tanggal_masuk)) }}">
                                                     @if ($item['nama_bagian'] == $item2->nama_bagian)
-                                                        <input class="form-control datepicker-perjanjian" max="{{ $item2->tanggal_masuk }}" min="{{ \Carbon\Carbon::parse($item2->tanggal_masuk)->subDays(3)->format('Y-m-d') }}" name="tanggalnya" required type="text" placeholder="Pilih Tanggal" style="background-color: white;">
+                                                        <input class="form-control datepicker-perjanjian" max="{{ $item2->tanggal_masuk }}" min="{{ \Carbon\Carbon::parse($item2->tanggal_masuk)->subDays(3)->format('Y-m-d') }}" name="tanggalnya" placeholder="Pilih Tanggal" required style="background-color: white;" type="text">
                                                         {{-- <a href="" class="badge rounded-pill text-bg-success fw-bold w-100">Perjanjian</a></td> --}}
                                                         <button class="badge rounded-pill text-bg-success fw-bold w-100" type="submit">Perjanjian</button>
                                                     @endif
@@ -66,16 +67,18 @@
     .flatpickr-day.hari-minggu:not(.prevMonthDay):not(.nextMonthDay) {
         color: #d9534f !important;
     }
+
     .flatpickr-day.hari-minggu.disabled:not(.prevMonthDay):not(.nextMonthDay) {
         color: #a94442 !important;
         background-color: #f9f2f2 !important;
     }
-    
+
     /* Styling libur nasional di kalender */
     .flatpickr-day.libur-nasional:not(.prevMonthDay):not(.nextMonthDay) {
         color: #d9534f !important;
         font-weight: bold !important;
     }
+
     .flatpickr-day.libur-nasional.disabled:not(.prevMonthDay):not(.nextMonthDay) {
         color: #a94442 !important;
         background-color: #f2dede !important;
@@ -101,7 +104,7 @@
         });
 
         var tanggal_merah = {!! json_encode($tanggal_merah ?? []) !!};
-        
+
         function initFlatpickr() {
             $(".datepicker-perjanjian:not(.flatpickr-input)").flatpickr({
                 dateFormat: "Y-m-d",
@@ -112,14 +115,14 @@
                         if (date.getDay() === 0) {
                             return true;
                         }
-                        
+
                         // Disable holidays
                         var dateString = flatpickr.formatDate(date, "Y-m-d");
-                        
+
                         if (tanggal_merah.includes(dateString)) {
                             return true;
                         }
-                        
+
                         return false;
                     }
                 ],
