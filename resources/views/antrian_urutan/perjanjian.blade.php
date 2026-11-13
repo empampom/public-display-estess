@@ -48,28 +48,30 @@
                                             @foreach ($riwayat_perjanjian as $key => $item)
                                                 <table class="table table-bordered">
                                                     <tr>
-                                                        <th align="center" colspan="32"><center>TAHUN : {{ $key }}</center> </th>
+                                                        <th align="center" colspan="32">
+                                                            <center>TAHUN : {{ $key }}</center>
+                                                        </th>
                                                     </tr>
                                                     <tr>
                                                         <td>Bln/Tgl</td>
                                                         @for ($i = 1; $i <= 31; $i++)
-                                                        <td>{{ $i }}</td>
+                                                            <td>{{ $i }}</td>
                                                         @endfor
                                                     </tr>
                                                     @for ($i = 1; $i <= 12; $i++)
                                                         <tr>
                                                             <td> {{ $i }}</td>
                                                             @for ($ii = 1; $ii <= 31; $ii++)
-                                                            @php
-                                                                $tanggal = $ii."-".$i."-".$key;   
-                                                            @endphp
-                                                            <td>
-                                                                @if(date('l', strtotime($tanggal)) == 'Sunday') 
-                                                                    <p class="text-danger">L</p> 
-                                                                @else 
-                                                                    {{ $item[$i][$ii] ?? '' }} 
-                                                                @endif
-                                                            </td>
+                                                                @php
+                                                                    $tanggal = $ii . "-" . $i . "-" . $key;   
+                                                                @endphp
+                                                                <td>
+                                                                    @if(date('l', strtotime($tanggal)) == 'Sunday')
+                                                                        <p class="text-danger">L</p>
+                                                                    @else
+                                                                        {{ $item[$i][$ii] ?? '' }}
+                                                                    @endif
+                                                                </td>
                                                             @endfor
                                                         </tr>
                                                     @endfor
@@ -107,7 +109,7 @@
     <script src="{{ asset('vendor/DataTables/datatables.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             var calendarEl = document.getElementById('calendar');
             var calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
@@ -115,8 +117,8 @@
                     id: 'a',
                     title: 'my event',
                     start: '2024-05-04'
-                }, ],
-                selectOverlap: function(event) {
+                },],
+                selectOverlap: function (event) {
                     return event.rendering === 'background';
                 }
             });
@@ -125,12 +127,12 @@
         });
     </script>
     <script>
-        $(".loket").click(function() {
+        $(".loket").click(function () {
             window.location.href = $(this).val();
         });
 
         function refresh() {
-            $.get("{{ route('antrian_urutan.perjanjian_refresh') }}", function(data, status) {
+            $.get("{{ route('antrian_urutan.perjanjian_refresh') }}", function (data, status) {
                 $("#list_pasien").html(data);
             });
         }
@@ -139,7 +141,7 @@
             let tgl_awal = $('#tgl_awal').val();
             let tgl_akhir = $('#tgl_akhir').val();
             $.get("{{ url('antrian_urutan/perjanjian_refresh') }}" + "?tgl_awal=" + tgl_awal + "&tgl_akhir=" + tgl_akhir,
-                function(data, status) {
+                function (data, status) {
                     $("#list_pasien").html(data);
                 });
         }
@@ -156,7 +158,7 @@
             var cetakan = window.open('', '', 'width=1000,height=2200');
             cetakan.document.write(
                 "<center>" +
-                "<span class='text-danger' style='font-size: 15px'>RUMAH SAKIT UMUM PEKERJA</span>" +
+                "<span class='text-danger' style='font-size: 15px'>{{ env('APP_NAME_PUBLIC_DISPLAY') }}</span>" +
                 "<br>" +
                 "<span style='font-size: 20px'>PERJANJIAN LABORATORIUM</span><br><hr>" +
                 "</center>" +
@@ -170,7 +172,7 @@
                 "<tr><td align='left' colspan='3'><hr><h2>PENGAMBILAN DARAH</h2></td></tr>" +
                 "<tr><td align='left' colspan='3'><h1><u>{{ session('status')[2]['tanggalnya'] }}</u></h1></td></tr>" +
                 "<tr><td align='left' colspan='3' style='font-size: 20px'><strong>Puasa / Tidak Puasa</strong></td></tr>" +
-                "<tr><td align='left' colspan='3' style='font-size: 20px'>Puasa mulai dari jam 21.00 MALAM <strong>(WAJIB MAKAN)</strong> </td></tr>" +
+                "<tr><td align='left' colspan='3' style='font-size: 20px'><strong>WAJIB MAKAN</strong> jam 21.00 MALAM</td></tr>" +
                 "<tr><td colspan='3'><h2><br>SYARAT PUASA 10 - 12 JAM </h2></td></tr>" +
                 "<tr><td align='left' colspan='3'><strong>Jenis Pemeriksaan : {{ session('status')[2]['jenis_periksa_lab'] }}</strong></td></tr>" +
                 "<tr><td align='left' colspan='3' style='font-size: 20px'><br><strong>PENGAMBILAN DARAH DIMULAI JAM 07.30 Pagi</strong></td></tr>" +
