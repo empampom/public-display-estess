@@ -111,19 +111,21 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var calendarEl = document.getElementById('calendar');
-            var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                events: [{
-                    id: 'a',
-                    title: 'my event',
-                    start: '2024-05-04'
-                },],
-                selectOverlap: function (event) {
-                    return event.rendering === 'background';
-                }
-            });
+            if (calendarEl) {
+                var calendar = new FullCalendar.Calendar(calendarEl, {
+                    initialView: 'dayGridMonth',
+                    events: [{
+                        id: 'a',
+                        title: 'my event',
+                        start: '2024-05-04'
+                    },],
+                    selectOverlap: function (event) {
+                        return event.rendering === 'background';
+                    }
+                });
 
-            calendar.render();
+                calendar.render();
+            }
         });
     </script>
     <script>

@@ -32,7 +32,6 @@
                                         <tr>
                                             <td>{{ $item2->id }}</td>
                                             <td>{{ $item2->tanggal_masuk }}</td>
-                                            <td>{{ $item2->tanggal_pemeriksaan }}</td>
                                             <td>{{ $item2->nama_bagian }}</td>
                                             <td>
                                                 <form action="{{ route('antrian_urutan.perjanjian_print') }}" method="GET">
