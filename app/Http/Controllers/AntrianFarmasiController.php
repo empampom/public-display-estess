@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class AntrianFarmasiController extends Controller
 {
-    private const ANTRIAN_ID = 1;
+    private const ANTRIAN_IDS = [1, 5];
 
     public function tampilan()
     {
@@ -48,7 +48,7 @@ class AntrianFarmasiController extends Controller
             )
             ->whereDate('antrian_urutan.check_in', date('Y-m-d'))
             ->where('antrian_urutan.panggil', 1)
-            ->where('antrian_detail.antrian_id', self::ANTRIAN_ID)
+            ->whereIn('antrian_detail.antrian_id', self::ANTRIAN_IDS)
             ->whereIn('antrian_pasien.jenis_obat', ['Obat Jadi', 'Obat Racikan', 'Racikan'])
             ->orderBy('antrian_urutan.urutan')
             ->orderBy('antrian_detail.kode')
@@ -73,7 +73,7 @@ class AntrianFarmasiController extends Controller
             ->whereIn('antrian_detail_id', function ($query) {
                 $query->select('id')
                     ->from('antrian_detail')
-                    ->where('antrian_id', self::ANTRIAN_ID);
+                    ->whereIn('antrian_id', self::ANTRIAN_IDS);
             })
             ->update(['panggil' => 2]);
 
@@ -98,7 +98,7 @@ class AntrianFarmasiController extends Controller
             )
             ->whereDate('antrian_urutan.check_in', date('Y-m-d'))
             ->where('antrian_urutan.panggil', 2)
-            ->where('antrian_detail.antrian_id', self::ANTRIAN_ID)
+            ->whereIn('antrian_detail.antrian_id', self::ANTRIAN_IDS)
             ->whereIn('antrian_pasien.jenis_obat', $jenis_obat_values)
             ->orderByDesc('antrian_urutan.urutan')
             ->orderByDesc('antrian_detail.kode')

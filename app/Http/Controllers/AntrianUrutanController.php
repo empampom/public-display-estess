@@ -867,7 +867,7 @@ class AntrianUrutanController extends Controller
 
     public function tampilan($antrian_id)
     {
-        if ((int) $antrian_id === 4) {
+        if (in_array((int) $antrian_id, [1, 5], true)) {
             return redirect()->route('antrian_farmasi.tampilan');
         }
 
