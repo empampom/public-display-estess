@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class AntrianFarmasiController extends Controller
 {
-    private const ANTRIAN_IDS = [1, 5];
+    private const ANTRIAN_IDS = [1];
 
     public function tampilan()
     {
