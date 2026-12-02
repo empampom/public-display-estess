@@ -75,7 +75,7 @@ class AntrianUrutanController extends Controller
         $harinya = $hari[$num];
         $tanggal = date('Y-m-d', strtotime($_GET['tanggalnya']));
         $pecahkan = explode('-', $tanggal);
-        $tanggalnya = $harinya.', '.$pecahkan[2].' '.$bulan[(int) $pecahkan[1]].' '.$pecahkan[0];
+        $tanggalnya = $harinya . ', ' . $pecahkan[2] . ' ' . $bulan[(int) $pecahkan[1]] . ' ' . $pecahkan[0];
         $data = [
             'nama_pasien' => $_GET['nama_pasien'],
             'no_mr' => $_GET['no_mr'],
@@ -118,7 +118,7 @@ class AntrianUrutanController extends Controller
         $harinya = $hari[$num];
         $tanggal = date('Y-m-d', strtotime($_GET['tanggalnya']));
         $pecahkan = explode('-', $tanggal);
-        $tanggalnya = $harinya.', '.$pecahkan[2].' '.$bulan[(int) $pecahkan[1]].' '.$pecahkan[0];
+        $tanggalnya = $harinya . ', ' . $pecahkan[2] . ' ' . $bulan[(int) $pecahkan[1]] . ' ' . $pecahkan[0];
         $data = [
             'nama_pasien' => $_GET['nama_pasien'],
             'no_mr' => $_GET['no_mr'],
@@ -286,7 +286,7 @@ class AntrianUrutanController extends Controller
             ->first();
 
         if (! empty($cek_nomor->urutan) && ! empty($cek_nomor->kode)) {
-            $response = $cek_nomor->urutan.$cek_nomor->kode;
+            $response = $cek_nomor->urutan . $cek_nomor->kode;
         } else {
             $response = '';
         }
@@ -516,7 +516,19 @@ class AntrianUrutanController extends Controller
 
         $list_antrian_urutan = DB::table('antrian_urutan')
             ->leftJoin('antrian_pasien', 'antrian_urutan.id', '=', 'antrian_pasien.antrian_urutan_id')
-            ->select('antrian_urutan.id', 'antrian_urutan.antrian_detail_id', 'antrian_urutan.check_in', 'antrian_urutan.check_out', 'antrian_urutan.urutan', 'antrian_pasien.no_mr', 'antrian_pasien.nama_pasien', 'antrian_pasien.tgl_lahir', 'antrian_pasien.nama_bagian', 'antrian_pasien.checkin')
+            ->select(
+                'antrian_urutan.id',
+                'antrian_urutan.antrian_detail_id',
+                'antrian_urutan.check_in',
+                'antrian_urutan.check_out',
+                'antrian_urutan.urutan',
+                'antrian_pasien.no_mr',
+                'antrian_pasien.nama_pasien',
+                'antrian_pasien.tgl_lahir',
+                'antrian_pasien.nama_bagian',
+                'antrian_pasien.checkin',
+                'antrian_pasien.jenis_obat'
+            )
             ->whereDate('check_in', date('Y-m-d'))
             ->orderBy('check_out')
             ->orderBy('urutan')
@@ -604,7 +616,7 @@ class AntrianUrutanController extends Controller
             $jenis_pemeriksaan = DB::connection('estes_care')->select(DB::raw($query1));
             $jenis_periksa_lab = '';
             foreach ($jenis_pemeriksaan as $periksa) {
-                $jenis_periksa_lab .= $periksa->nama_tindakan.', ';
+                $jenis_periksa_lab .= $periksa->nama_tindakan . ', ';
             }
             $query2 = "SELECT
                             r.id,
@@ -666,7 +678,7 @@ class AntrianUrutanController extends Controller
             $tanggal_akhir = date('Y-m-d 23:59:59', strtotime($_GET['tgl_akhir']));
             if (! empty($_GET['bagian'])) {
                 if ($_GET['bagian'] != 'ALL') {
-                    $bagian = ' AND pemesanan_radiologi.bagian_id = '.$_GET['bagian'];
+                    $bagian = ' AND pemesanan_radiologi.bagian_id = ' . $_GET['bagian'];
                 }
             }
         }
@@ -756,7 +768,7 @@ class AntrianUrutanController extends Controller
                         and or2.status_batal is null
                         and hrf.hasil_rad_foto_id is null
                         and or2.input_time between '$tanggal_awal' AND '$tanggal_akhir'
-                        ".$bagian.' 
+                        " . $bagian . ' 
                         order by or2.order_rad_id desc';
         // echo($query);
         $order_rad = DB::connection('estes_care')->select(DB::raw($query));
@@ -773,7 +785,7 @@ class AntrianUrutanController extends Controller
             $jenis_pemeriksaan = DB::connection('estes_care')->select(DB::raw($query1));
             $jenis_periksa_rad = '';
             foreach ($jenis_pemeriksaan as $periksa) {
-                $jenis_periksa_rad .= $periksa->nama_tindakan.', ';
+                $jenis_periksa_rad .= $periksa->nama_tindakan . ', ';
             }
             $query2 = "select 
                             r.registrasi_id,
@@ -855,6 +867,10 @@ class AntrianUrutanController extends Controller
 
     public function tampilan($antrian_id)
     {
+        if ((int) $antrian_id === 4) {
+            return redirect()->route('antrian_farmasi.tampilan');
+        }
+
         $tanggal = Carbon::now()->isoFormat('dddd, D MMMM Y');
 
         $antrian = DB::table('antrian')

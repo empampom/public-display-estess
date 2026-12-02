@@ -8,6 +8,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\DisplayBedController;
 use App\Http\Controllers\KonfigurasiController;
 use App\Http\Controllers\AntrianUrutanController;
+use App\Http\Controllers\AntrianFarmasiController;
 use App\Http\Controllers\AntrianPoliklinikController;
 use App\Http\Controllers\AntrianRadiologiController;
 use App\Http\Controllers\VideoEdukasiController;
@@ -85,6 +86,11 @@ Route::prefix('antrian_urutan')->group(function () {
         Route::get('/antrian_terakhir/{antrian_id}', 'antrianTerakhir')->name('antrian_urutan.antrian_terakhir');
         Route::post('/tampilan_update', 'tampilanUpdate')->name('antrian_urutan.tampilan_update');
     });
+});
+Route::prefix('antrian_farmasi')->controller(AntrianFarmasiController::class)->group(function () {
+    Route::get('/tampilan', 'tampilan')->name('antrian_farmasi.tampilan');
+    Route::get('/tampilan_check', 'tampilanCheck')->name('antrian_farmasi.tampilan_check');
+    Route::post('/tampilan_update', 'tampilanUpdate')->name('antrian_farmasi.tampilan_update');
 });
 Route::prefix('antrian_poliklinik')->group(function () {
     Route::controller(AntrianPoliklinikController::class)->group(function () {

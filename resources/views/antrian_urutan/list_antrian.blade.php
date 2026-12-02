@@ -10,6 +10,7 @@
                             <th>Pasien</th>
                             <th>Tgl. Lahir</th>
                             <th>Klinik</th>
+                            <th>Jenis</th>
                         @endif
                         <th>Action</th>
                         <th>Status</th>
@@ -22,6 +23,7 @@
                                     <td>{{ $antrian_urutan->no_mr }} || {{ $antrian_urutan->nama_pasien }}</td>
                                     <td>{{ $antrian_urutan->tgl_lahir }}</td>
                                     <td>{{ $antrian_urutan->nama_bagian }}</td>
+                                    <td>{{ $antrian_urutan->jenis_obat }}</td>
                                 @endif
                                 @if ($antrian_urutan->check_out == '')
                                     <td>
