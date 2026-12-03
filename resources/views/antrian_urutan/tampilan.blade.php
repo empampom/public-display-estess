@@ -1,5 +1,4 @@
 @extends('layouts/app')
-
 @push('style')
     <style>
         body {
@@ -43,7 +42,6 @@
         }
     </style>
 @endpush
-
 @section('content')
     @php
         $hasVideo = ($list_video_edukasi ?? collect())->isNotEmpty();
@@ -51,80 +49,85 @@
     <div class="row h-100">
         <div class="{{ $hasVideo ? 'col-8' : 'col-12' }} h-100">
             <div class="row h-100">
-        <div class="col-12 text-center fw-bold" style="height: 15%">
-            <div class="card border-success">
-                <div class="card-body bg-header" style="font-size: 65px">
-                    ANTRIAN {{ Str::upper($antrian->nama) }}
+                <div class="col-12 text-center fw-bold" style="height: 15%">
+                    <div class="card border-success">
+                        <div class="card-body bg-header" style="font-size: 65px">
+                            ANTRIAN {{ Str::upper($antrian->nama) }}
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-12 text-center" id="list_panggil" style="height: 75%">
-            <div class="row h-100">
-                @if (count($list_antrian_loket) == 1)
-                    @foreach ($list_antrian_loket as $antrian_loket)
-                        <div class="col h-100">
-                            <div class="card border-success h-100">
-                                <div class="card-body bg-content d-flex align-items-center justify-content-center flex-column">
-                                    @if ($antrian->detail == 1)
-                                        <div class="display-3 fw-bold py-0 text-dark" id="pasien{{ $antrian_loket->id }}">-</div>
-                                        <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 200px">-</div>
-                                        <div class="display-3 fw-bold py-0 text-dark" id="dokter{{ $antrian_loket->id }}">-</div>
-                                        <div class="display-3 fw-bold py-0 text-dark" id="klinik{{ $antrian_loket->id }}">-</div>
-                                    @else
-                                        <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 300px">-</div>
+                <div class="col-12 text-center" id="list_panggil" style="height: 75%">
+                    <div class="row h-100">
+                        @if (count($list_antrian_loket) == 1)
+                            @foreach ($list_antrian_loket as $antrian_loket)
+                                <div class="col h-100">
+                                    <div class="card border-success h-100">
+                                        <div class="card-body bg-content d-flex align-items-center justify-content-center flex-column">
+                                            @if ($antrian->detail == 1)
+                                                <div class="display-3 fw-bold py-0 text-dark" id="pasien{{ $antrian_loket->id }}">-</div>
+                                                <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 200px">-</div>
+                                                <div class="display-3 fw-bold py-0 text-dark" id="dokter{{ $antrian_loket->id }}">-</div>
+                                                <div class="display-3 fw-bold py-0 text-dark" id="klinik{{ $antrian_loket->id }}">-</div>
+                                            @else
+                                                <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 300px">-</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @else
+                            @foreach ($list_antrian_loket as $antrian_loket)
+                                <div class="col h-100">
+                                    <div class="card border-success h-100">
+                                        <div class="card-header bg-header display-5 fw-bold">
+                                            @if ($antrian->id != 3)
+                                                LOKET
+                                            @endif
+                                            {{ $antrian_loket->nama }}
+                                        </div>
+                                        <div class="card-body bg-content d-flex align-items-center justify-content-center flex-column">
+                                            @if ($antrian->detail == 1)
+                                                <div class="display-3 fw-bold py-0 text-dark" id="pasien{{ $antrian_loket->id }}">-</div>
+                                                <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 200px">-</div>
+                                                <div class="display-3 fw-bold py-0 text-dark" id="dokter{{ $antrian_loket->id }}">-</div>
+                                                <div class="display-3 fw-bold py-0 text-dark" id="klinik{{ $antrian_loket->id }}">-</div>
+                                            @else
+                                                <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 300px">-</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                </div>
+                <div class="col-12 mt-3" style="height: 10%">
+                    <div class="row">
+                        <div class="col-8 pt-2">
+                            <div class="card border-success h-100 h4">
+                                <div class="card-body bg-content d-flex align-items-center justify-content-center">
+                                    {{-- <img src="{{ asset('images/background/baaaaa.jpeg') }}" width="400vw"> --}}
+                                    @if ($antrian->id == 4)
+                                        <h2 class="text-danger" id="antrian_farmasi">ANTRIAN FARMASI SAAT INI ADALAH 0</h2>
                                     @endif
                                 </div>
                             </div>
                         </div>
-                    @endforeach
-                @else
-                    @foreach ($list_antrian_loket as $antrian_loket)
-                        <div class="col h-100">
-                            <div class="card border-success h-100">
-                                <div class="card-header bg-header display-5 fw-bold">@if($antrian->id != 3) LOKET @endif {{ $antrian_loket->nama }}</div>
-                                <div class="card-body bg-content d-flex align-items-center justify-content-center flex-column">
-                                    @if ($antrian->detail == 1)
-                                        <div class="display-3 fw-bold py-0 text-dark" id="pasien{{ $antrian_loket->id }}">-</div>
-                                        <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 200px">-</div>
-                                        <div class="display-3 fw-bold py-0 text-dark" id="dokter{{ $antrian_loket->id }}">-</div>
-                                        <div class="display-3 fw-bold py-0 text-dark" id="klinik{{ $antrian_loket->id }}">-</div>
-                                    @else
-                                        <div class="fw-bold py-2 text-dark" id="urutan{{ $antrian_loket->id }}" style="font-size: 300px">-</div>
-                                    @endif
+                        <div class="col-4 pt-2">
+                            <div class="card border-success h-100 h4">
+                                <div class="card-body bg-content d-flex align-items-center justify-content-center">
+                                    <strong>{{ $tanggal }}</strong>
+                                    &nbsp;
+                                    <strong id='hour'>00</strong>
+                                    <span class="colon">:</span>
+                                    <strong id='minute'>00</strong>
+                                    <span class="colon">:</span>
+                                    <strong id='second'>00</strong>
                                 </div>
                             </div>
                         </div>
-                    @endforeach
-                @endif
-            </div>
-        </div>
-        <div class="col-12 mt-3" style="height: 10%">
-            <div class="row">
-                <div class="col-8 pt-2">
-                    <div class="card border-success h-100 h4">
-                        <div class="card-body bg-content d-flex align-items-center justify-content-center">
-                            {{-- <img src="{{ asset('images/background/baaaaa.jpeg') }}" width="400vw"> --}}
-                            @if($antrian->id == 4) 
-                                <h2 class="text-danger" id="antrian_farmasi">ANTRIAN FARMASI SAAT INI ADALAH 0</h2>
-                            @endif
-                        </div>
                     </div>
                 </div>
-                <div class="col-4 pt-2">
-                    <div class="card border-success h-100 h4">
-                        <div class="card-body bg-content d-flex align-items-center justify-content-center">
-                            <strong>{{ $tanggal }}</strong>
-                            &nbsp;
-                            <strong id='hour'>00</strong>
-                            <span class="colon">:</span>
-                            <strong id='minute'>00</strong>
-                            <span class="colon">:</span>
-                            <strong id='second'>00</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
             </div>
         </div>
         @if ($hasVideo)
@@ -168,19 +171,17 @@
     <audio id="audio_100" src="{{ asset('audio/100.mp3') }}"></audio>
     <audio id="audio_ratus" src="{{ asset('audio/ratus.mp3') }}"></audio>
 @endsection
-
 @push('script')
     <script>
         const hour = document.getElementById('hour');
         const minute = document.getElementById('minute');
         const second = document.getElementById('second');
-
         $(document).ready(function() {
             setInterval(showCurrentTime, 1000);
             setInterval(function() {
                 check();
             }, 6000);
-            if('{{ $antrian->id }}' == 4){
+            if ('{{ $antrian->id }}' == 4) {
                 setInterval(function() {
                     checkAntrianFarmasi();
                 }, 6000);
@@ -207,7 +208,7 @@
         function checkAntrianFarmasi() {
             $.get("{{ route('antrian_urutan.antrian_terakhir', ['antrian_id' => 1]) }}", function(data) {
                 // console.log(data.urutan);
-                document.getElementById('antrian_farmasi').innerHTML = "ANTRIAN FARMASI SAAT INI ADALAH "+ data.urutan;
+                document.getElementById('antrian_farmasi').innerHTML = "ANTRIAN FARMASI SAAT INI ADALAH " + data.urutan;
             });
         }
 
@@ -254,7 +255,6 @@
                     play('audio_nomor_urut');
                 }, total_waktu);
                 total_waktu = total_waktu + 1100;
-
                 if (nomor.toString().length == 3) {
                     if (nomor.toString().substr(0, 1) == 1) {
                         setTimeout(function() {
@@ -272,12 +272,10 @@
                         }, total_waktu);
                         total_waktu = total_waktu + 800;
                     }
-
                     if (nomor % 100 != 0) {
                         nomor = parseInt(nomor.toString().substr(1, 2));
                     }
                 }
-
                 if (nomor.toString().length == 2 && nomor >= 20) {
                     let angka_depan = nomor.toString().substr(0, 1);
                     setTimeout(function() {
@@ -288,26 +286,22 @@
                         play('audio_puluh');
                     }, total_waktu);
                     total_waktu = total_waktu + 800;
-
                     if (nomor % 10 != 0) {
                         nomor = nomor.toString().substr(1, 1);
                     }
                 }
-
                 if (nomor <= 19) {
                     setTimeout(function() {
                         play('audio_' + nomor);
                     }, total_waktu);
                     total_waktu = total_waktu + 1000;
                 }
-
                 if (kode != 0) {
                     setTimeout(function() {
                         play('audio_' + kode);
                     }, total_waktu);
                     total_waktu = total_waktu + 1000;
                 }
-
                 switch (antrian) {
                     case 'farmasi':
                         setTimeout(function() {
@@ -334,7 +328,6 @@
                             play('audio_ke_loket');
                         }, total_waktu);
                         total_waktu = total_waktu + 1300;
-
                         setTimeout(function() {
                             play('audio_' + loket);
                         }, total_waktu);

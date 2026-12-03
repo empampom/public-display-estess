@@ -6,27 +6,22 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-
 // use App\Exports\LaporanHasil;
 // use Maatwebsite\Excel\Facades\Excel;
-
 class AntrianUrutanController extends Controller
 {
     public function penomoran($antrian_id)
     {
         $tanggal = Carbon::now()->isoFormat('dddd, D MMMM Y');
-
         $antrian = DB::table('antrian')
             ->where('id', $antrian_id)
             ->first();
-
         $list_antrian_detail = DB::table('antrian_detail')
             ->select('id', 'nama', 'kode')
             ->where('antrian_id', $antrian_id)
             ->whereNull('deleted_at')
             ->orderBy('kode')
             ->get();
-
         $list_antrian_urutan = DB::table('antrian_urutan')
             ->join('antrian_detail', 'antrian_urutan.antrian_detail_id', '=', 'antrian_detail.id')
             ->selectRaw('antrian_detail_id, max(urutan) as max_urutan')
@@ -36,34 +31,28 @@ class AntrianUrutanController extends Controller
             ->groupBy('antrian_detail_id')
             ->orderBy('kode')
             ->get();
-
         return view('antrian_urutan/penomoran', compact('tanggal', 'antrian', 'list_antrian_detail', 'list_antrian_urutan', 'antrian_id'));
     }
-
     public function penomoranAdd($antrian_id, $antrian_detail_id)
     {
         $urutan_max = DB::table('antrian_urutan')
             ->where('antrian_detail_id', $antrian_detail_id)
             ->whereDate('check_in', date('Y-m-d'))
             ->max('urutan');
-
         $max_id = DB::table('antrian_urutan')->insertGetId([
             'created_at' => now(),
             'check_in' => now(),
             'antrian_detail_id' => $antrian_detail_id,
             'urutan' => $urutan_max + 1,
         ]);
-
         $print = DB::table('antrian_urutan')
             ->join('antrian_detail', 'antrian_urutan.antrian_detail_id', '=', 'antrian_detail.id')
             ->join('antrian', 'antrian_detail.antrian_id', '=', 'antrian.id')
             ->select('antrian.nama AS nama_antrian', 'antrian_detail.nama AS nama_antrian_detail', 'antrian_detail.kode', 'antrian_urutan.urutan')
             ->where('antrian_urutan.id', $max_id)
             ->first();
-
         return redirect()->route('antrian_urutan.penomoran', ['antrian_id' => $antrian_id])->with('status', ['success', 'Cetak bukti antrian', $print]);
     }
-
     // public function perjanjianPrint($nama_pasien,$no_mr,$nama_bagian,$jenis_periksa_lab,$tgl_order,$tgl_kontrol)
     public function perjanjianPrint()
     {
@@ -104,11 +93,9 @@ class AntrianUrutanController extends Controller
                     'tanggal_perjanjian' => $_GET['tanggalnya'],
                 ]);
         }
-
         // dd($data);
         return redirect()->route('antrian_urutan.perjanjian', ['antrian_id' => 3])->with('status', ['success', 'Cetak bukti antrian', $data]);
     }
-
     public function perjanjianPrintRadiologi()
     {
         // date('l, d-M-Y', strtotime($_GET['tanggalnya']))
@@ -128,18 +115,15 @@ class AntrianUrutanController extends Controller
             'tgl_kontrol' => $_GET['tgl_kontrol'],
             'tanggalnya' => $tanggalnya,
         ];
-
         // dd($data);
         return redirect()->route('antrian_urutan.perjanjian_radiologi', ['antrian_id' => 3])->with('status', ['success', 'Cetak bukti antrian', $data]);
     }
-
     public function penomoranAddDetail(Request $request)
     {
         $urutan_max = DB::table('antrian_urutan')
             ->where('antrian_detail_id', $request->antrian_detail_id)
             ->whereDate('check_in', date('Y-m-d'))
             ->max('urutan');
-
         DB::beginTransaction();
         try {
             $max_id = DB::table('antrian_urutan')->insertGetId([
@@ -148,7 +132,6 @@ class AntrianUrutanController extends Controller
                 'antrian_detail_id' => $request->antrian_detail_id,
                 'urutan' => $urutan_max + 1,
             ]);
-
             $no_mr = Str::substr($request->pasien, 0, 8);
             $today = date('Y-m-d');
             // $query = "SELECT
@@ -175,7 +158,6 @@ class AntrianUrutanController extends Controller
             //                 AND bagian.referensi_bagian = 1
             //                 AND registrasi.tgl_masuk::date = '$today'
             //                 AND pasien.no_mr = '$no_mr'";
-
             $query = "SELECT
                         r.id,
                         r.no_dokter,
@@ -207,7 +189,6 @@ class AntrianUrutanController extends Controller
                     order by
                         r.estimasi_dokter desc";
             $registrasi = DB::connection('estes_care')->selectOne(DB::raw($query));
-
             $query = "SELECT
                             registrasi.registrasi_id,
                             peresepan_obat_detail.obat_racikan
@@ -227,13 +208,11 @@ class AntrianUrutanController extends Controller
                             AND peresepan_obat_detail.obat_racikan IS NOT NULL
                             AND registrasi.registrasi_id = $registrasi->registrasi_id";
             $cek_jenis_obat = DB::connection('estes_care')->selectOne(DB::raw($query));
-
             if (empty($cek_jenis_obat)) {
                 $jenis_obat = 'Obat Jadi';
             } else {
                 $jenis_obat = 'Obat Racikan';
             }
-
             if (! empty($registrasi)) {
                 DB::table('antrian_pasien')->insert([
                     'created_at' => now(),
@@ -246,13 +225,11 @@ class AntrianUrutanController extends Controller
                     'jenis_obat' => $jenis_obat,
                 ]);
             }
-
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;
         }
-
         $print = DB::table('antrian_urutan')
             ->join('antrian_detail', 'antrian_urutan.antrian_detail_id', '=', 'antrian_detail.id')
             ->join('antrian', 'antrian_detail.antrian_id', '=', 'antrian.id')
@@ -269,10 +246,8 @@ class AntrianUrutanController extends Controller
             )
             ->where('antrian_urutan.id', $max_id)
             ->first();
-
         return redirect()->route('antrian_urutan.penomoran', ['antrian_id' => $request->antrian_id])->with('status', ['success', 'Cetak bukti antrian', $print]);
     }
-
     public function cekNomor($registrasi)
     {
         $cek_nomor = DB::table('antrian_urutan')
@@ -284,16 +259,13 @@ class AntrianUrutanController extends Controller
             )
             ->where('antrian_pasien.registrasi_id', $registrasi)
             ->first();
-
         if (! empty($cek_nomor->urutan) && ! empty($cek_nomor->kode)) {
             $response = $cek_nomor->urutan . $cek_nomor->kode;
         } else {
             $response = '';
         }
-
         return $response;
     }
-
     public function penomoranAddDetailResep($registrasi_id)
     {
         if (! empty($registrasi_id)) {
@@ -307,12 +279,10 @@ class AntrianUrutanController extends Controller
                 'registrasi_id' => null,
             ]);
         }
-
         $cek_double = DB::table('antrian_pasien')
             ->where('registrasi_id', $registrasi_id)
             ->whereNull('deleted_at')
             ->first();
-
         if (empty($cek_double)) {
             $cek_bagian = DB::connection('estes_care')
                 ->table('registrasi')
@@ -322,7 +292,6 @@ class AntrianUrutanController extends Controller
                 ->where('registrasi.registrasi_id', $registrasi_id)
                 ->where('bagian.referensi_bagian', 1)
                 ->first();
-
             if ($cek_bagian->bagian_id == 36) {
                 $cek_aktif = DB::table('antrian')
                     ->where('id', 5)
@@ -335,7 +304,6 @@ class AntrianUrutanController extends Controller
             } else {
                 $antrian_detail_id = 2;
             }
-
             $urutan_max = DB::table('antrian_urutan')
                 ->where('antrian_detail_id', $antrian_detail_id)
                 ->whereDate('check_in', date('Y-m-d'))
@@ -348,7 +316,6 @@ class AntrianUrutanController extends Controller
                     'antrian_detail_id' => $antrian_detail_id,
                     'urutan' => $urutan_max + 1,
                 ]);
-
                 $query = "SELECT
                             registrasi.registrasi_id,
                             pasien.no_mr,
@@ -374,7 +341,6 @@ class AntrianUrutanController extends Controller
                             AND bagian.referensi_bagian = 1
                             AND registrasi.registrasi_id = $registrasi_id";
                 $registrasi = DB::connection('estes_care')->selectOne(DB::raw($query));
-
                 $query = "SELECT
                             registrasi.registrasi_id,
                             peresepan_obat_detail.obat_racikan
@@ -394,13 +360,11 @@ class AntrianUrutanController extends Controller
                             AND peresepan_obat_detail.obat_racikan IS NOT NULL
                             AND registrasi.registrasi_id = $registrasi_id";
                 $cek_jenis_obat = DB::connection('estes_care')->selectOne(DB::raw($query));
-
                 if (empty($cek_jenis_obat)) {
                     $jenis_obat = 'Obat Jadi';
                 } else {
                     $jenis_obat = 'Obat Racikan';
                 }
-
                 if (! empty($registrasi)) {
                     DB::table('antrian_pasien')->insert([
                         'created_at' => now(),
@@ -414,7 +378,6 @@ class AntrianUrutanController extends Controller
                         'jenis_obat' => $jenis_obat,
                     ]);
                 }
-
                 DB::commit();
             } catch (\Throwable $th) {
                 DB::rollBack();
@@ -422,35 +385,29 @@ class AntrianUrutanController extends Controller
             }
         }
     }
-
     public function perjanjian($antrian_id)
     {
         if (session('antrian_loket_id') == null) {
             $loket_aktif = DB::table('antrian_loket')->where('antrian_id', $antrian_id)->orderBy('nama')->value('id');
             session(['antrian_loket_id' => $loket_aktif]);
         }
-
         $antrian = DB::table('antrian')
             ->where('id', $antrian_id)
             ->first();
-
         $list_antrian_loket = DB::table('antrian_loket')
             ->select('id', 'nama')
             ->where('antrian_id', $antrian_id)
             ->whereNull('deleted_at')
             ->orderBy('nama')
             ->get();
-
         $tanggal_awal = Carbon::now()->subMonths(1);
         $tanggal_akhir = Carbon::now()->addMonths(4);
-
         $riwayat = DB::table('perjanjian')
             ->groupBy(['day', 'month', 'year'])
             ->selectRaw('DAY(perjanjian.tanggal_perjanjian) as day, MONTH(perjanjian.tanggal_perjanjian) as month, YEAR(perjanjian.tanggal_perjanjian) as year,count(id) as jumlah')
             ->whereBetween('tanggal_perjanjian', [$tanggal_awal, $tanggal_akhir])
             ->distinct()->get();
         $riwayat_perjanjian = [];
-
         foreach ($riwayat as $key => $value) {
             $riwayat_perjanjian[$value->year][$value->month][$value->day] = $value->jumlah;
         }
@@ -461,59 +418,46 @@ class AntrianUrutanController extends Controller
             $tahun = (int) date('Y', strtotime($value->tanggal_libur));
             $riwayat_perjanjian[$tahun][$bulan][$tanggal] = 'M';
         }
-
         // dd($riwayat_perjanjian);
         return view('antrian_urutan/perjanjian', compact('antrian', 'list_antrian_loket', 'riwayat_perjanjian'));
     }
-
     public function perjanjian_radiologi()
     {
         $bagian = DB::connection('estes_care')->select(DB::raw('SELECT * FROM bagian WHERE referensi_id in (7,8,10)'));
-
         return view('antrian_urutan/perjanjian_radiologi', compact('bagian'));
     }
-
     public function pemanggilan($antrian_id)
     {
-        if (session('antrian_loket_id') == null) {
-            $loket_aktif = DB::table('antrian_loket')->where('antrian_id', $antrian_id)->orderBy('nama')->value('id');
-            session(['antrian_loket_id' => $loket_aktif]);
-        }
-
         $antrian = DB::table('antrian')
             ->where('id', $antrian_id)
             ->first();
-
         $list_antrian_loket = DB::table('antrian_loket')
             ->select('id', 'nama')
             ->where('antrian_id', $antrian_id)
             ->whereNull('deleted_at')
             ->orderBy('nama')
             ->get();
-
+        if (!$list_antrian_loket->contains('id', session('antrian_loket_id'))) {
+            session(['antrian_loket_id' => $list_antrian_loket->first()->id ?? null]);
+        }
         return view('antrian_urutan/pemanggilan', compact('antrian', 'list_antrian_loket'));
     }
-
     public function pemanggilanLoket($antrian_id, $id)
     {
         session(['antrian_loket_id' => $id]);
-
         return redirect()->route('antrian_urutan.pemanggilan', ['antrian_id' => $antrian_id]);
     }
-
     public function pemanggilanRefresh($antrian_id)
     {
         $antrian = DB::table('antrian')
             ->where('id', $antrian_id)
             ->first();
-
         $list_antrian_detail = DB::table('antrian_detail')
             ->select('id', 'nama', 'kode')
             ->where('antrian_id', $antrian_id)
             ->whereNull('deleted_at')
             ->orderBy('kode')
             ->get();
-
         $list_antrian_urutan = DB::table('antrian_urutan')
             ->leftJoin('antrian_pasien', 'antrian_urutan.id', '=', 'antrian_pasien.antrian_urutan_id')
             ->select(
@@ -533,12 +477,9 @@ class AntrianUrutanController extends Controller
             ->orderBy('check_out')
             ->orderBy('urutan')
             ->get();
-
         // dd($list_antrian_detail,$list_antrian_urutan);
-
         return view('antrian_urutan/list_antrian', compact('antrian', 'list_antrian_detail', 'list_antrian_urutan'));
     }
-
     public function pemanggilanCetak($antrian_urutan_id)
     {
         $list_antrian_urutan = DB::table('antrian_urutan')
@@ -561,10 +502,8 @@ class AntrianUrutanController extends Controller
             )
             ->where('antrian_urutan.id', $antrian_urutan_id)
             ->first();
-
         return $list_antrian_urutan;
     }
-
     public function perjanjianRefresh()
     {
         $tanggal_awal = date('Y-m-d 00:00:00');
@@ -573,7 +512,6 @@ class AntrianUrutanController extends Controller
             $tanggal_awal = date('Y-m-d 00:00:00', strtotime($_GET['tgl_awal']));
             $tanggal_akhir = date('Y-m-d 23:59:59', strtotime($_GET['tgl_akhir']));
         }
-
         $query = "SELECT
                         distinct 
                         r.tanggal_masuk,
@@ -658,16 +596,13 @@ class AntrianUrutanController extends Controller
             // }
             // dd($data);
         }
-
         $tanggal_merah_db = DB::connection('estes_care')->select(DB::raw("SELECT tanggal FROM hari_libur WHERE tanggal >= '$tanggal_awal' AND deleted_at is null"));
         $tanggal_merah = [];
         foreach ($tanggal_merah_db as $t) {
             $tanggal_merah[] = date('Y-m-d', strtotime($t->tanggal));
         }
-
         return view('antrian_urutan/list_perjanjian', compact('data', 'tanggal_merah'));
     }
-
     public function perjanjianRadiologiRefresh()
     {
         $tanggal_awal = date('Y-m-d 00:00:00');
@@ -682,7 +617,6 @@ class AntrianUrutanController extends Controller
                 }
             }
         }
-
         // $query =   "select
         //                 p.nama_pasien,
         //                 p.tgl_lahir,
@@ -824,16 +758,12 @@ class AntrianUrutanController extends Controller
                 'kunjungan_selanjutnya' => $kontrol_berikutnya,
             ];
             // }else{
-
             // }
         }
         // dump($order_rad);
-
         // dd($order_rad);
-
         return view('antrian_urutan/list_perjanjian_radiologi', compact('data'));
     }
-
     public function pemanggilanLagi($antrian_id, $id)
     {
         if (session('antrian_loket_id') == null) {
@@ -846,10 +776,8 @@ class AntrianUrutanController extends Controller
                 'check_out' => now(),
                 'panggil' => 1,
             ]);
-
         return redirect()->route('antrian_urutan.pemanggilan', ['antrian_id' => $antrian_id])->with('status', ['success', 'Menunggu pemanggilan']);
     }
-
     public function pemanggilanUlang($antrian_id, $id)
     {
         if (session('antrian_loket_id') == null) {
@@ -861,29 +789,23 @@ class AntrianUrutanController extends Controller
                 'antrian_loket_id' => session('antrian_loket_id'),
                 'panggil' => 1,
             ]);
-
         return redirect()->route('antrian_urutan.pemanggilan', ['antrian_id' => $antrian_id])->with('status', ['success', 'Menunggu pemanggilan']);
     }
-
     public function tampilan($antrian_id)
     {
         if (in_array((int) $antrian_id, [1], true)) {
             return redirect()->route('antrian_farmasi.tampilan');
         }
-
         $tanggal = Carbon::now()->isoFormat('dddd, D MMMM Y');
-
         $antrian = DB::table('antrian')
             ->where('id', $antrian_id)
             ->first();
-
         $list_antrian_loket = DB::table('antrian_loket')
             ->select('id', 'nama')
             ->where('antrian_id', $antrian_id)
             ->whereNull('deleted_at')
             ->orderBy('nama')
             ->get();
-
         $list_video_edukasi = DB::table('video_edukasi')
             ->select('tipe', 'url')
             ->where('flag_aktif', 1)
@@ -891,10 +813,8 @@ class AntrianUrutanController extends Controller
             ->orderBy('urutan')
             ->orderBy('judul')
             ->get();
-
         return view('antrian_urutan/tampilan', compact('tanggal', 'antrian', 'list_antrian_loket', 'list_video_edukasi'));
     }
-
     public function antrianTerakhir($antrian_id)
     {
         $panggil_dong = DB::table('antrian_urutan')
@@ -919,7 +839,6 @@ class AntrianUrutanController extends Controller
             ->orderByDesc('urutan')
             ->orderByDesc('kode')
             ->first();
-
         if (isset($panggil_dong->urutan)) {
             $kode = $panggil_dong->kode;
             $id = $panggil_dong->id;
@@ -943,7 +862,6 @@ class AntrianUrutanController extends Controller
             $nama_pegawai = '-';
             $nama_bagian = '-';
         }
-
         return response()->json([
             'kode' => $kode,
             'id' => $id,
@@ -957,7 +875,6 @@ class AntrianUrutanController extends Controller
             'nama_bagian' => $nama_bagian,
         ]);
     }
-
     public function tampilanCheck($antrian_id)
     {
         $panggil_dong = DB::table('antrian_urutan')
@@ -982,7 +899,6 @@ class AntrianUrutanController extends Controller
             ->orderBy('urutan')
             ->orderBy('kode')
             ->first();
-
         if (isset($panggil_dong->urutan)) {
             $kode = $panggil_dong->kode;
             $id = $panggil_dong->id;
@@ -1006,7 +922,6 @@ class AntrianUrutanController extends Controller
             $nama_pegawai = '-';
             $nama_bagian = '-';
         }
-
         return response()->json([
             'kode' => $kode,
             'id' => $id,
@@ -1020,7 +935,6 @@ class AntrianUrutanController extends Controller
             'nama_bagian' => $nama_bagian,
         ]);
     }
-
     public function tampilanUpdate(Request $request)
     {
         DB::table('antrian_urutan')
@@ -1029,20 +943,16 @@ class AntrianUrutanController extends Controller
                 'panggil' => 2,
             ]);
     }
-
     // public function laporanForm()
     // {
     //     $tgl_awal = date('Y-m-d');
     //     $tgl_akhir = date('Y-m-d');
-
     //     return view('antrian_urutan/laporan_form', compact('tgl_awal', 'tgl_akhir'));
     // }
-
     // public function laporanHasil(Request $request)
     // {
     //     $tgl_awal = $request->tgl_awal;
     //     $tgl_akhir = $request->tgl_akhir;
-
     //     $list_antrian = DB::table('antrian_urutan')
     //         ->select('registrasi_id', 'check_in', 'check_out', 'nama_pasien', 'no_mr', 'urutan', 'jenis', DB::raw('TIMESTAMPDIFF(MINUTE, check_in, check_out) AS waktu_tunggu'))
     //         ->whereRaw('CAST(check_in AS DATE) BETWEEN ? AND ?', [$tgl_awal, $tgl_akhir])
@@ -1050,7 +960,6 @@ class AntrianUrutanController extends Controller
     //         ->orderBy('jenis')
     //         ->orderBy('urutan')
     //         ->get();
-
     //     $list_dispense = DB::connection('estes_care')
     //         ->table('peresepan_obat_dispense')
     //         ->join('peresepan_obat_detail', 'peresepan_obat_dispense.peresepan_obat_detail_id', '=', 'peresepan_obat_detail.peresepan_obat_detail_id')
@@ -1064,10 +973,8 @@ class AntrianUrutanController extends Controller
     //         ->whereRaw('CAST(peresepan_obat_dispense.input_time AS DATE) BETWEEN ? AND ?', [$tgl_awal, $tgl_akhir])
     //         ->distinct()
     //         ->get();
-
     //     return view('antrian_urutan/laporan_hasil', compact('list_antrian', 'list_dispense', 'tgl_awal', 'tgl_akhir'));
     // }
-
     // public function export(Request $request)
     // {
     //     return Excel::download(new LaporanHasil($request->tgl_awal, $request->tgl_akhir), 'Laporan Waktu Tunggu.xlsx');
